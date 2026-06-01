@@ -1,6 +1,5 @@
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ShoppingBag, Phone, Star, Clock, MapPin } from 'lucide-react';
 
 export default function HeroSection() {
@@ -18,18 +17,6 @@ export default function HeroSection() {
       <div style={{ position: 'absolute', top: '30%', right: '-10%', width: 400, height: 400, background: 'rgba(139,26,26,0.2)', borderRadius: '50%', filter: 'blur(100px)', pointerEvents: 'none' }} />
 
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px', width: '100%', zIndex: 1 }}>
-
-        {/* Logo */}
-        <div style={{ marginBottom: 28, textAlign: 'center' }}>
-          <Image
-            src="/images/mambo5-logo.jpg"
-            alt="Mambo 5 Restaurant"
-            width={280}
-            height={88}
-            style={{ height: 72, width: 'auto', objectFit: 'contain', maxWidth: '80vw' }}
-            priority
-          />
-        </div>
 
         {/* Badge */}
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
