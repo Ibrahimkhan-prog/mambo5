@@ -9,15 +9,23 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST || 'localhost',
     port: parseInt(process.env.DB_PORT) || 3306,
     dialect: 'mysql',
-    timezone: '-05:00', // Montreal / EST
+    timezone: '-05:00',
     logging: process.env.NODE_ENV === 'development'
       ? (sql) => logger.debug(sql)
       : false,
     pool: {
-      max: 10,
+      max: 5,
       min: 0,
-      acquire: 30000,
+      acquire: 60000,
       idle: 10000,
+      evict: 10000,
+    },
+    dialectOptions: {
+      connectTimeout: 60000,
+      keepAlive: true,
+    },
+    retry: {
+      max: 5,
     },
     define: {
       underscored: true,
