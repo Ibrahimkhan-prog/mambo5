@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ShoppingCart, Menu, X, Phone, MapPin, Clock, User, ChevronDown, LogOut, LayoutDashboard, Package, Settings } from 'lucide-react';
-import Image from 'next/image';
 import { useCartStore } from '@/store/cartStore';
 import { useAuthStore } from '@/store/authStore';
 import { authApi } from '@/lib/api';
@@ -86,16 +85,13 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 76 }}>
 
-            {/* Logo */}
+            {/* Logo text */}
             <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
-              <Image
-                src="/images/mambo5-logo.jpg"
-                alt="Mambo 5 Restaurant"
-                width={180}
-                height={56}
-                style={{ height: 52, width: 'auto', objectFit: 'contain' }}
-                priority
-              />
+              <span style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-0.5px', fontFamily: 'inherit' }}>
+                <span style={{ color: '#8B1A1A' }}>|</span>
+                <span style={{ color: 'white' }}>MAMBO</span>
+                <span style={{ color: '#D4A017' }}>5</span>
+              </span>
             </Link>
 
             {/* Desktop nav links */}
@@ -183,9 +179,13 @@ export default function Navbar() {
         {mobileOpen && (
           <div style={{ background: '#111', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
             <div style={{ padding: '12px 16px 20px' }}>
-              {/* Mobile logo */}
+              {/* Mobile logo text */}
               <div style={{ marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                <Image src="/images/mambo5-logo.jpg" alt="Mambo 5" width={140} height={44} style={{ height: 40, width: 'auto', objectFit: 'contain' }} />
+                <span style={{ fontSize: 22, fontWeight: 900, letterSpacing: '-0.5px' }}>
+                  <span style={{ color: '#8B1A1A' }}>|</span>
+                  <span style={{ color: 'white' }}>MAMBO</span>
+                  <span style={{ color: '#D4A017' }}>5</span>
+                </span>
               </div>
 
               {navLinks.map(l => (
@@ -204,7 +204,7 @@ export default function Navbar() {
                     <Link href="/profile" style={{ display: 'block', padding: '10px 16px', color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontSize: 14 }}>👤 My Profile</Link>
                     <Link href="/orders"  style={{ display: 'block', padding: '10px 16px', color: 'rgba(255,255,255,0.8)', textDecoration: 'none', fontSize: 14 }}>📦 My Orders</Link>
                     {user.role === 'admin' && (
-                      <Link href="/admin" style={{ display: 'block', padding: '10px 16px', color: '#D4A017', fontWeight: 600, textDecoration: 'none', fontSize: 14 }}>⚙️ Admin Panel</Link>
+                      <Link href="/admin" style={{ display: 'block', padding: '10px 16px', color: '#D4A017', fontWeight: 600, textDecoration: 'none', fontSize: 14 }}>⚡ Admin Panel</Link>
                     )}
                     <button onClick={handleLogout} style={{ width: '100%', textAlign: 'left', padding: '10px 16px', color: 'rgba(255,255,255,0.4)', background: 'none', border: 'none', cursor: 'pointer', fontSize: 14 }}>
                       🚪 Logout
