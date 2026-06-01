@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background-color: #FFF8F0; color: #1A0A00; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; }
+}
+
+/* ── Mobile-first responsive helpers ─────────────────────────────────────── */
+
+/* Stack any two-column grid on small screens */
+@media (max-width: 640px) {
+  .checkout-grid,
+  .form-cols {
+    grid-template-columns: 1fr !important;
+  }
+  .hidden-mobile { display: none !important; }
+}
+
+/* ── Typography scale ─────────────────────────────────────────────────────── */
+h1, h2, h3, h4 { line-height: 1.2; }
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #f5f0ec; }
+::-webkit-scrollbar-thumb { background: #8B1A1A; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #A52020; }
+
+/* Hide scrollbar for category pill row */
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ── Page enter animation ─────────────────────────────────────────────────── */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: pageEnter 0.3s ease forwards; }
+
+/* ── Skeleton loading ─────────────────────────────────────────────────────── */
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.45; }
+  50%       { opacity: 0.9; }
+}
+.skeleton {
+  animation: skeletonPulse 1.6s ease-in-out infinite;
+  background: #e8e0d8;
+  border-radius: 8px;
+}
+
+/* ── Utility classes ──────────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  background: #8B1A1A; color: white; border: none; cursor: pointer;
+  transition: all 0.2s; box-shadow: 0 4px 14px rgba(139,26,26,0.3);
+}
+.btn-primary:hover { background: #A52020; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 24px; border-radius: 12px; font-weight: 700; font-size: 15px;
+  background: #D4A017; color: #1A0A00; border: none; cursor: pointer; transition: all 0.2s;
+}
+
+.card {
+  background: white; border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06); overflow: hidden; transition: all 0.2s;
+}
+.card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateY(-2px); }
+
+.input-field {
+  width: 100%; padding: 12px 14px; border: 2px solid #E5E7EB; border-radius: 12px;
+  font-size: 14px; outline: none; font-family: inherit; background: white;
+  transition: border-color 0.15s; box-sizing: border-box;
+}
+.input-field:focus { border-color: #8B1A1A; }
+
+/* ── Menu page category strip fix ────────────────────────────────────────── */
+.category-strip {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.category-strip::-webkit-scrollbar { display: none; }
