@@ -57,6 +57,7 @@ export const menuApi = {
 export const orderApi = {
   create:       (data: any) => api.post('/orders', data),
   getOrder:     (id: string) => api.get('/orders/' + id),
+  trackOrder:   (orderNumber: string) => api.get('/orders/track/' + orderNumber),
   getMyOrders:  (params?: any) => api.get('/orders/my-orders', { params }),
   getAll:       (params?: any) => api.get('/orders/admin/all', { params }),
   updateStatus: (id: string, status: string) => api.patch('/orders/' + id + '/status', { status }),

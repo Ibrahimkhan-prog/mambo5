@@ -27,7 +27,7 @@ export default function TrackPage() {
     let interval: ReturnType<typeof setInterval>;
     const fetchOrder = async () => {
       try {
-        const res = await orderApi.getOrder(orderNumber);
+        const res = await orderApi.trackOrder(orderNumber);
         setOrder(res.data.data.order);
       } catch {
         setError('Order not found');
