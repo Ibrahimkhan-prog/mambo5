@@ -52,6 +52,14 @@ export const menuApi = {
   createItem:    (data: any) => api.post('/menu/items', data),
   updateItem:    (id: string, data: any) => api.put('/menu/items/' + id, data),
   deleteItem:    (id: string) => api.delete('/menu/items/' + id),
+
+  uploadImage: (file: File) => {
+    const fd = new FormData();
+    fd.append('image', file);
+    return api.post('/upload/image', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
 };
 
 export const orderApi = {

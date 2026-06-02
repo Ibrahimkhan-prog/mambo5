@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ShoppingBag, Users, DollarSign, Clock, CheckCircle, ChefHat, Truck, Package, AlertCircle, ChevronDown, ChevronUp, Phone, MapPin } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import { useAuthStore } from '@/store/authStore';
-import { adminApi, orderApi } from '@/lib/api';
+import { adminApi, orderApi, menuApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 
 const ORDER_STATUS_FLOW = ['pending','confirmed','preparing','ready','out_for_delivery','delivered'];
@@ -184,7 +184,7 @@ function OrderCard({ order, onAdvance }: { order: any; onAdvance: (id: string, s
 export default function AdminPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<'dashboard'|'orders'|'coupons'>('orders');
+  const [activeTab, setActiveTab] = useState<'dashboard'|'orders'|'menu'|'coupons'>('orders');
 
   useEffect(() => {
     if (!isAuthenticated || !user) router.push('/auth/login');
@@ -236,7 +236,7 @@ export default function AdminPage() {
               <p style={{ color: '#6B7280', fontSize: 13, marginTop: 2 }}>Pizza Mambo #5 — Management Console</p>
             </div>
             <div style={{ display: 'flex', gap: 3, background: 'white', borderRadius: 12, padding: 3, boxShadow: '0 1px 4px rgba(0,0,0,0.08)' }}>
-              {(['dashboard','orders','coupons'] as const).map(tab => (
+              {(['dashboard','orders','menu','coupons'] as const).map(tab => (
                 <button key={tab} onClick={() => setActiveTab(tab)}
                   style={{ padding: '8px 16px', borderRadius: 9, border: 'none', background: activeTab === tab ? '#8B1A1A' : 'transparent', color: activeTab === tab ? 'white' : '#6B7280', fontWeight: 600, cursor: 'pointer', fontSize: 13, textTransform: 'capitalize', transition: 'all 0.2s' }}>
                   {tab}
@@ -292,6 +292,7 @@ export default function AdminPage() {
               )}
             </div>
           )}
+          {activeTab === 'menu' && <MenuPanel />}
 
           {activeTab === 'coupons' && <CouponsPanel />}
         </div>
@@ -321,6 +322,8 @@ function CouponsPanel() {
     } catch (err: any) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setCreating(false); }
   };
+
+
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
@@ -370,6 +373,198 @@ function CouponsPanel() {
             </div>
           ))}
           {!coupons?.length && <p style={{ color:'#9CA3AF', fontSize:13, textAlign:'center', padding:'20px 0' }}>No coupons yet</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+function MenuPanel() {
+  const { data: categories } = useQuery({
+    queryKey: ['admin-categories'],
+    queryFn: async () => { const r = await menuApi.getCategories(); return r.data.data.categories; },
+  });
+  const { data: menuItems, refetch } = useQuery({
+    queryKey: ['admin-menu-items'],
+    queryFn: async () => { const r = await menuApi.getItems(); return r.data.data.items; },
+  });
+
+  const [form, setForm] = useState({
+    name: '', description: '', category_id: '',
+    base_price: '', image_url: '', is_available: true, is_featured: false,
+  });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  const inp: React.CSSProperties = {
+    width: '100%', padding: '10px 12px', border: '2px solid #E5E7EB',
+    borderRadius: 10, fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      let image_url = form.image_url;
+
+      // Upload image first if a new file was selected
+      if (imageFile) {
+        setUploading(true);
+        const res = await menuApi.uploadImage(imageFile);
+        image_url = res.data.data.url;
+        setUploading(false);
+      }
+
+      const payload = { ...form, image_url, base_price: parseFloat(form.base_price) };
+
+      if (editingId) {
+        await menuApi.updateItem(editingId, payload);
+        toast.success('Item updated!');
+      } else {
+        await menuApi.createItem(payload);
+        toast.success('Item created!');
+      }
+
+      // Reset form
+      setForm({ name: '', description: '', category_id: '', base_price: '', image_url: '', is_available: true, is_featured: false });
+      setImageFile(null);
+      setImagePreview('');
+      setEditingId(null);
+      refetch();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to save item');
+    } finally {
+      setSaving(false);
+      setUploading(false);
+    }
+  };
+
+  const handleEdit = (item: any) => {
+    setEditingId(item.id);
+    setForm({
+      name: item.name, description: item.description || '',
+      category_id: item.category_id, base_price: item.base_price,
+      image_url: item.image_url || '', is_available: item.is_available, is_featured: item.is_featured,
+    });
+    setImagePreview(item.image_url || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Remove this item from the menu?')) return;
+    await menuApi.deleteItem(id);
+    toast.success('Item removed');
+    refetch();
+  };
+
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+      {/* Form */}
+      <div style={{ background: 'white', borderRadius: 14, padding: 20 }}>
+        <h3 style={{ fontWeight: 700, color: '#111827', marginBottom: 16, fontSize: 15 }}>
+          {editingId ? '✏️ Edit Item' : '➕ Add Menu Item'}
+        </h3>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Name</label>
+            <input value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Margherita Pizza" required style={inp} />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Description</label>
+            <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} placeholder="Delicious pizza with..." rows={3}
+              style={{ ...inp, resize: 'vertical' }} />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Category</label>
+            <select value={form.category_id} onChange={e => setForm(p => ({ ...p, category_id: e.target.value }))} required style={inp}>
+              <option value="">Select category...</option>
+              {(categories || []).map((c: any) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Base Price ($)</label>
+            <input type="number" value={form.base_price} onChange={e => setForm(p => ({ ...p, base_price: e.target.value }))} placeholder="12.99" required min="0" step="0.01" style={inp} />
+          </div>
+
+          {/* Image Upload */}
+          <div>
+            <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Item Image</label>
+            <input type="file" accept="image/*" onChange={handleImageChange}
+              style={{ ...inp, padding: '8px', cursor: 'pointer' }} />
+            {imagePreview && (
+              <div style={{ marginTop: 8, position: 'relative', display: 'inline-block' }}>
+                <img src={imagePreview} alt="Preview" style={{ width: '100%', maxHeight: 160, objectFit: 'cover', borderRadius: 8, border: '2px solid #E5E7EB' }} />
+                <button type="button" onClick={() => { setImagePreview(''); setImageFile(null); setForm(p => ({ ...p, image_url: '' })); }}
+                  style={{ position: 'absolute', top: 6, right: 6, background: '#DC2626', color: 'white', border: 'none', borderRadius: '50%', width: 24, height: 24, cursor: 'pointer', fontSize: 14, fontWeight: 700 }}>×</button>
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: 16 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
+              <input type="checkbox" checked={form.is_available} onChange={e => setForm(p => ({ ...p, is_available: e.target.checked }))} />
+              Available
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
+              <input type="checkbox" checked={form.is_featured} onChange={e => setForm(p => ({ ...p, is_featured: e.target.checked }))} />
+              Featured
+            </label>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="submit" disabled={saving || uploading}
+              style={{ flex: 1, background: '#8B1A1A', color: 'white', border: 'none', padding: 11, borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
+              {uploading ? 'Uploading image...' : saving ? 'Saving...' : editingId ? 'Update Item' : 'Create Item'}
+            </button>
+            {editingId && (
+              <button type="button" onClick={() => { setEditingId(null); setForm({ name: '', description: '', category_id: '', base_price: '', image_url: '', is_available: true, is_featured: false }); setImagePreview(''); setImageFile(null); }}
+                style={{ background: '#F3F4F6', color: '#374151', border: 'none', padding: '11px 14px', borderRadius: 10, fontWeight: 600, cursor: 'pointer', fontSize: 13 }}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+
+      {/* Item List */}
+      <div style={{ background: 'white', borderRadius: 14, padding: 20 }}>
+        <h3 style={{ fontWeight: 700, color: '#111827', marginBottom: 14, fontSize: 15 }}>
+          Menu Items <span style={{ color: '#9CA3AF', fontWeight: 400 }}>({menuItems?.length || 0})</span>
+        </h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 600, overflowY: 'auto' }}>
+          {(menuItems || []).map((item: any) => (
+            <div key={item.id} style={{ border: '2px solid #F3F4F6', borderRadius: 12, padding: '12px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
+              {item.image_url
+                ? <img src={item.image_url} alt={item.name} style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                : <div style={{ width: 56, height: 56, background: '#F3F4F6', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>🍕</div>
+              }
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700, color: '#111827', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</div>
+                <div style={{ fontSize: 12, color: '#8B1A1A', fontWeight: 600 }}>${Number(item.base_price).toFixed(2)}</div>
+                <div style={{ fontSize: 11, color: item.is_available ? '#16A34A' : '#DC2626', marginTop: 2 }}>
+                  {item.is_available ? '● Available' : '● Unavailable'}{item.is_featured ? ' · ⭐ Featured' : ''}
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+                <button onClick={() => handleEdit(item)}
+                  style={{ background: '#EFF6FF', color: '#1D4ED8', border: 'none', padding: '5px 10px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>Edit</button>
+                <button onClick={() => handleDelete(item.id)}
+                  style={{ background: '#FEF2F2', color: '#DC2626', border: 'none', padding: '5px 10px', borderRadius: 7, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>Remove</button>
+              </div>
+            </div>
+          ))}
+          {!menuItems?.length && <p style={{ color: '#9CA3AF', fontSize: 13, textAlign: 'center', padding: '20px 0' }}>No menu items yet</p>}
         </div>
       </div>
     </div>
