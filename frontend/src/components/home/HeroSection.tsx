@@ -356,7 +356,6 @@ export default function HeroSection() {
           {/* Badge */}
           <div className={`hero-badge hero-fade-up hero-delay-1 ${visible ? 'visible' : ''}`}>
             <Star size={12} fill="#D4A017" color="#D4A017" />
-            <span>Montréal's Favourite Since 1990</span>
             <span style={{ color: 'rgba(212,160,23,0.4)', margin: '0 4px' }}>·</span>
             <span style={{ color: 'rgba(212,160,23,0.7)' }}>Favori de Montréal depuis 1990</span>
           </div>
