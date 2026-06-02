@@ -86,6 +86,7 @@ export default function Navbar() {
           width: auto;
           object-fit: contain;
           filter: brightness(1.1);
+          mix-blend-mode: lighten;
           transition: transform 0.3s ease, filter 0.3s ease;
         }
         .nb-logo-img:hover { transform: scale(1.03); filter: brightness(1.2); }
