@@ -28,7 +28,7 @@ export default function HeroSection() {
         .hero-bg {
           position: absolute;
           inset: 0;
-          background-image: url('/images/hero-food.jpg');
+          background-image: url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1800&q=80');
           background-size: cover;
           background-position: center right;
           z-index: 0;
