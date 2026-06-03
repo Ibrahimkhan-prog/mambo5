@@ -264,9 +264,9 @@ export default function Navbar() {
                 <Image
                   src="/images/mambo5-logo.png"
                   alt="Pizza Mambo 5"
-                  width={150}
-                  height={48}
-                  style={{ height: 46, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
+                  width={220}
+                  height={70}
+                  style={{ height: 70, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
                   priority
                 />
               </Link>
