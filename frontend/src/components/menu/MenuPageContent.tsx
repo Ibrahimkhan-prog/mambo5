@@ -1,5 +1,4 @@
 'use client';
-import '@/app/globals.css';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -45,6 +44,7 @@ export default function MenuPageContent() {
 
   return (
     <>
+          <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&display=swap');`}</style>
       {/* Header */}
       <div style={{ background: 'linear-gradient(135deg,#0a0000 0%,#1a0000 50%,#2d0505 100%)', padding: '100px 0 64px', marginBottom: -28, position: 'relative', overflow: 'hidden' }}>
         {/* decorative glow */}

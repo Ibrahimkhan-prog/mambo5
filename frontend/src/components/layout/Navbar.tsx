@@ -53,7 +53,7 @@ export default function Navbar() {
     router.push('/');
   };
 
-  const isHome = pathname === '/';
+const isHome = pathname === '/' || pathname === '/menu';
 
   return (
     <>
