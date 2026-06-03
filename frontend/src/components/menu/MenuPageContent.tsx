@@ -1,4 +1,5 @@
 'use client';
+import '@/app/globals.css';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
@@ -45,10 +46,15 @@ export default function MenuPageContent() {
   return (
     <>
       {/* Header */}
-      <div style={{ background: 'linear-gradient(135deg,#8B1A1A,#3D0E0E)', padding: '48px 0 64px', marginBottom: -28 }}>
-        <div className="max-w-7xl mx-auto px-4" style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 'clamp(2rem,5vw,3rem)', fontWeight: 800, color: 'white', marginBottom: 8 }}>Our Menu</h1>
-          <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 17, marginBottom: 28 }}>
+      <div style={{ background: 'linear-gradient(135deg,#0a0000 0%,#1a0000 50%,#2d0505 100%)', padding: '100px 0 64px', marginBottom: -28, position: 'relative', overflow: 'hidden' }}>
+        {/* decorative glow */}
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 300, background: 'radial-gradient(ellipse, rgba(139,26,26,0.3) 0%, transparent 70%)', pointerEvents: 'none' }} />
+        <div className="max-w-7xl mx-auto px-4" style={{ textAlign: 'center', position: 'relative', zIndex: 1 }}>
+          <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#D4A017', marginBottom: 14, padding: '5px 16px', border: '1px solid rgba(212,160,23,0.25)', borderRadius: 100 }}>
+            Fresh Daily · Fait Frais
+          </div>
+          <h1 style={{ fontSize: 'clamp(2.5rem,6vw,4rem)', fontWeight: 800, color: 'white', marginBottom: 12, letterSpacing: '-0.02em', fontFamily: "'Playfair Display', serif" }}>Our Menu</h1>
+          <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 16, marginBottom: 32, maxWidth: 480, margin: '0 auto 32px' }}>
             Pizzas, poutines, sous-marins, burgers & more. Made fresh daily in Montréal.
           </p>
           <div style={{ position: 'relative', maxWidth: 480, margin: '0 auto' }}>
