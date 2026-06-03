@@ -124,7 +124,7 @@ export default function HeroSection() {
           </div>
 
           <h1 className={`hero-h1 hero-fade-up hero-delay-2 ${visible ? 'visible' : ''}`}>
-            Real Pizza,<br />Real Flavour
+            BOLD.,<br />FLAVOUR, <br />ALWAYS
           </h1>
 
           <p className={`hero-p hero-fade-up hero-delay-3 ${visible ? 'visible' : ''}`}>
