@@ -262,11 +262,11 @@ export default function Navbar() {
               {/* Logo */}
               <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
                 <Image
-                  src="/images/mambo5-logo.jpg"
+                  src="/images/mambo5-logo.png"
                   alt="Pizza Mambo 5"
                   width={150}
                   height={48}
-                  style={{ height: 46, width: 'auto', objectFit: 'contain', mixBlendMode: 'lighten' }}
+                  style={{ height: 46, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
                   priority
                 />
               </Link>
