@@ -9,7 +9,6 @@ import { useAuthStore } from '@/store/authStore';
 import { orderApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 
-// const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '');
 const TAX_RATE = 0.14975;
 const DELIVERY_FEE = 3.99;
 const FREE_DELIVERY_MIN = 40;
@@ -17,8 +16,6 @@ const FREE_DELIVERY_MIN = 40;
 function CheckoutForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // const stripe = useStripe();
-  // const elements = useElements();
   const { items, subtotal, clearCart } = useCartStore();
   const { user } = useAuthStore();
 
@@ -31,7 +28,6 @@ function CheckoutForm() {
   const tax = (sub + deliveryFee - couponDiscount) * TAX_RATE;
   const total = sub + deliveryFee - couponDiscount + tax;
 
-  const [paymentMethod, setPaymentMethod] = useState<'cash'>('cash');
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -55,7 +51,6 @@ function CheckoutForm() {
     return true;
   };
 
-  // ── Place Cash Order ───────────────────────────────────────────────────────
   const handleCashOrder = async () => {
     setLoading(true);
     try {
@@ -99,9 +94,8 @@ function CheckoutForm() {
     <div className="max-w-5xl mx-auto px-4 py-10">
       <h1 style={{ fontSize: 28, fontWeight: 800, color: '#1A0A00', marginBottom: 24 }}>Checkout</h1>
 
-      {/* Step indicators */}
       <div style={{ display: 'flex', gap: 0, marginBottom: 28, background: 'white', borderRadius: 14, overflow: 'hidden', border: '2px solid #E5E7EB' }}>
-        {[{ n: 1, label: 'Your Details' }, { n: 2, label: 'Payment' }].map((s, i) => (
+        {[{ n: 1, label: 'Your Details' }, { n: 2, label: 'Confirm Order' }].map((s, i) => (
           <div key={s.n} onClick={() => step > s.n && setStep(s.n)}
             style={{ flex: 1, padding: '14px 20px', background: step === s.n ? '#8B1A1A' : 'white', textAlign: 'center', cursor: step > s.n ? 'pointer' : 'default', borderRight: i === 0 ? '2px solid #E5E7EB' : 'none' }}>
             <div style={{ fontWeight: 700, fontSize: 14, color: step === s.n ? 'white' : '#9CA3AF' }}>Step {s.n}</div>
@@ -111,16 +105,12 @@ function CheckoutForm() {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 20, alignItems: 'start' }} className="checkout-grid">
-
-        {/* ── Left: form ─────────────────────────────────────────────────────── */}
         <div>
-          {/* STEP 1: Details */}
           {step === 1 && (
             <div style={{ background: 'white', borderRadius: 20, padding: 28 }}>
               <h2 style={{ fontWeight: 700, color: '#1A0A00', fontSize: 18, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
                 {orderType === 'delivery' ? <><Truck size={18} color="#8B1A1A" /> Delivery Details</> : <><Store size={18} color="#8B1A1A" /> Pickup Details</>}
               </h2>
-
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {[
                   { k: 'customer_name', l: 'Full Name *', p: 'Jean Tremblay', t: 'text' },
@@ -133,7 +123,6 @@ function CheckoutForm() {
                       required style={inp} onFocus={fcs} onBlur={blr} />
                   </div>
                 ))}
-
                 {orderType === 'delivery' && (
                   <>
                     <div style={{ fontWeight: 700, color: '#1A0A00', fontSize: 15, paddingTop: 8, borderTop: '2px solid #F3F4F6' }}>Delivery Address</div>
@@ -151,87 +140,62 @@ function CheckoutForm() {
                     ))}
                   </>
                 )}
-
                 <div>
                   <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>Order Notes</label>
                   <textarea placeholder="Any special requests?" value={form.notes} onChange={handleField('notes')}
                     style={{ ...inp, height: 80, resize: 'none' }} onFocus={fcs} onBlur={blr} />
                 </div>
               </div>
-
               <button onClick={() => { if (validateStep1()) setStep(2); }}
                 style={{ width: '100%', marginTop: 20, background: '#8B1A1A', color: 'white', border: 'none', padding: '14px', borderRadius: 12, fontWeight: 700, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                Continue to Payment <ChevronRight size={18} />
+                Continue <ChevronRight size={18} />
               </button>
             </div>
           )}
 
-          {/* STEP 2: Payment method selection */}
           {step === 2 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ background: 'white', borderRadius: 20, padding: 28 }}>
+              <h2 style={{ fontWeight: 700, color: '#1A0A00', fontSize: 18, marginBottom: 20 }}>Confirm Your Order</h2>
 
-              {/* Payment method picker */}
-              <div style={{ background: 'white', borderRadius: 20, padding: 28 }}>
-                <h2 style={{ fontWeight: 700, color: '#1A0A00', fontSize: 18, marginBottom: 20 }}>Choose Payment Method</h2>
-                <div style={{ padding: '16px 18px', background: 'rgba(22,163,74,0.06)', border: '2px solid rgba(22,163,74,0.2)', borderRadius: 14, marginBottom: 24, display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ fontSize: 32 }}>💵</div>
-                  <div>
-                    <div style={{ fontWeight: 700, color: '#15803D', fontSize: 15 }}>Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}</div>
-                    <div style={{ fontSize: 13, color: '#16A34A' }}>{orderType === 'delivery' ? 'Pay the driver when your order arrives' : 'Pay at the counter when you pick up'}</div>
+              <div style={{ padding: '16px 18px', background: 'rgba(22,163,74,0.06)', border: '2px solid rgba(22,163,74,0.2)', borderRadius: 14, marginBottom: 24, display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ fontSize: 32 }}>💵</div>
+                <div>
+                  <div style={{ fontWeight: 700, color: '#15803D', fontSize: 15 }}>Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}</div>
+                  <div style={{ fontSize: 13, color: '#16A34A' }}>
+                    {orderType === 'delivery'
+                      ? `Please have $${total.toFixed(2)} CAD ready for the driver.`
+                      : `Please bring $${total.toFixed(2)} CAD when picking up.`}
                   </div>
                 </div>
+              </div>
 
-                {/* Cash info banner */}
-                {paymentMethod === 'cash' && (
-                  <div style={{ padding: '16px 18px', background: 'rgba(22,163,74,0.06)', border: '2px solid rgba(22,163,74,0.2)', borderRadius: 14, marginBottom: 16 }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                      <div style={{ fontSize: 28, flexShrink: 0 }}>💵</div>
-                      <div>
-                        <div style={{ fontWeight: 700, color: '#15803D', fontSize: 15, marginBottom: 4 }}>
-                          Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}
-                        </div>
-                        <div style={{ fontSize: 13, color: '#16A34A', lineHeight: 1.6 }}>
-                          {orderType === 'delivery'
-                            ? `Please have $${total.toFixed(2)} CAD ready for the driver. Exact change is appreciated.`
-                            : `Please bring $${total.toFixed(2)} CAD when picking up your order.`}
-                        </div>
-                      </div>
-                    </div>
+              <div style={{ background: '#FFF8F0', borderRadius: 12, padding: 16, marginBottom: 20 }}>
+                <div style={{ fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 10 }}>Order ({items.length} items)</div>
+                {items.map(i => (
+                  <div key={i.cartId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
+                    <span style={{ color: '#6B7280' }}>{i.name} {i.variant_name ? `(${i.variant_name})` : ''} × {i.quantity}</span>
+                    <span style={{ fontWeight: 600 }}>${(i.unit_price * i.quantity).toFixed(2)}</span>
                   </div>
-                )}
+                ))}
+              </div>
 
-                {/* Order review */}
-                <div style={{ background: '#FFF8F0', borderRadius: 12, padding: 16, marginBottom: 20 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 10 }}>Order ({items.length} items)</div>
-                  {items.map(i => (
-                    <div key={i.cartId} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
-                      <span style={{ color: '#6B7280' }}>{i.name} {i.variant_name ? `(${i.variant_name})` : ''} × {i.quantity}</span>
-                      <span style={{ fontWeight: 600 }}>${(i.unit_price * i.quantity).toFixed(2)}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Action buttons */}
-                <div style={{ display: 'flex', gap: 12 }}>
-                  <button onClick={() => setStep(1)}
-                    style={{ flex: '0 0 auto', padding: '14px 20px', border: '2px solid #E5E7EB', borderRadius: 14, fontWeight: 600, cursor: 'pointer', background: 'white', color: '#374151', fontSize: 15 }}>
-                    ← Back
-                  </button>
-                  <button onClick={handleCashOrder} disabled={loading}
-                    style={{ flex: 1, background: loading ? '#9CA3AF' : '#16A34A', color: 'white', border: 'none', padding: '14px', borderRadius: 14, fontWeight: 700, fontSize: 16, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                    <Banknote size={18} />
-                    {loading ? 'Placing Order...' : `Place Order — Pay $${total.toFixed(2)} Cash`}
-                  </button>
-                </div>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <button onClick={() => setStep(1)}
+                  style={{ flex: '0 0 auto', padding: '14px 20px', border: '2px solid #E5E7EB', borderRadius: 14, fontWeight: 600, cursor: 'pointer', background: 'white', color: '#374151', fontSize: 15 }}>
+                  ← Back
+                </button>
+                <button onClick={handleCashOrder} disabled={loading}
+                  style={{ flex: 1, background: loading ? '#9CA3AF' : '#16A34A', color: 'white', border: 'none', padding: '14px', borderRadius: 14, fontWeight: 700, fontSize: 16, cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                  <Banknote size={18} />
+                  {loading ? 'Placing Order...' : `Place Order — Pay $${total.toFixed(2)} Cash`}
+                </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* ── Right: summary ─────────────────────────────────────────────────── */}
         <div style={{ background: 'white', borderRadius: 20, padding: 'clamp(18px,5vw,24px)' }}>
           <h3 style={{ fontWeight: 700, color: '#1A0A00', marginBottom: 16, fontSize: 16 }}>Price Summary</h3>
-
           {[
             ['Subtotal', `$${sub.toFixed(2)}`],
             [orderType === 'delivery' ? 'Delivery' : 'Pickup', deliveryFee > 0 ? `$${deliveryFee.toFixed(2)}` : 'FREE'],
@@ -243,24 +207,18 @@ function CheckoutForm() {
               <span style={{ fontWeight: 500, color: l === 'Discount' ? '#16A34A' : '#1A0A00' }}>{v}</span>
             </div>
           ))}
-
           <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 12, borderTop: '2px solid #F3F4F6', marginBottom: 16 }}>
             <span style={{ fontWeight: 800, fontSize: 16 }}>Total (CAD)</span>
             <span style={{ fontWeight: 800, fontSize: 20, color: '#8B1A1A' }}>${total.toFixed(2)}</span>
           </div>
-
-          {/* Payment method badge */}
           <div style={{ padding: '12px 14px', background: 'rgba(22,163,74,0.08)', borderRadius: 12, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 18 }}>💵</span>
             <div>
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#15803D' }}>
-                Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}
-              </div>
+              <div style={{ fontWeight: 600, fontSize: 13, color: '#15803D' }}>Cash on {orderType === 'delivery' ? 'Delivery' : 'Pickup'}</div>
               <div style={{ fontSize: 11, color: '#9CA3AF' }}>No payment needed now</div>
             </div>
           </div>
-
-          <div style={{ padding: '12px', background: '#FFF8F0', borderRadius: 10, fontSize: 12, color: '#92600A', textAlign: 'center' }}>
+          <div style={{ padding: '12px', background: '#FFF8F0', borderRadius: 10, fontSize: 12, color: '#92400E', textAlign: 'center' }}>
             {orderType === 'delivery' ? '⏱️ Est. delivery: ~45 min' : '⏱️ Est. pickup: ~25 min'}
           </div>
         </div>
