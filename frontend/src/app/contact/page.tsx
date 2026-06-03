@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Phone, MapPin, Clock, Mail, MessageCircle, Send } from 'lucide-react';
+import { Phone, MapPin, Clock, Mail, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function ContactPage() {
@@ -64,12 +64,6 @@ export default function ContactPage() {
                   </div>
                 ))}
               </div>
-
-              {/* WhatsApp */}
-              <a href="https://wa.me/15143743833" target="_blank" rel="noopener noreferrer"
-                style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#25D366', color: 'white', padding: '14px 20px', borderRadius: 14, textDecoration: 'none', fontWeight: 700, fontSize: 15, marginBottom: 20, boxShadow: '0 4px 14px rgba(37,211,102,0.3)' }}>
-                <MessageCircle size={18} /> Chat with us on WhatsApp
-              </a>
 
               {/* Map */}
               <div style={{ borderRadius: 16, overflow: 'hidden', border: '2px solid #E5E7EB', height: 220 }}>

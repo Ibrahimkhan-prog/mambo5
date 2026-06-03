@@ -1,5 +1,5 @@
 'use client';
-import { MapPin, Phone, Clock, MessageCircle } from 'lucide-react';
+import { MapPin, Phone, Clock } from 'lucide-react';
 
 export default function LocationSection() {
   return (
@@ -24,10 +24,6 @@ export default function LocationSection() {
                   </div>
                 </div>
               ))}
-              <a href="https://wa.me/15143743833" target="_blank" rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: '#25D366', color: 'white', padding: '12px 20px', borderRadius: 12, fontWeight: 600, fontSize: 14, textDecoration: 'none', width: 'fit-content', boxShadow: '0 4px 12px rgba(37,211,102,0.25)' }}>
-                <MessageCircle size={16} /> Order via WhatsApp
-              </a>
             </div>
           </div>
 

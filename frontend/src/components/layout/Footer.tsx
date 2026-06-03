@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, MapPin, Clock, Instagram, Facebook, MessageCircle } from 'lucide-react';
+import { Phone, MapPin, Clock, Instagram, Facebook } from 'lucide-react';
 
 export default function Footer() {
   const year = new Date().getFullYear();
-  const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '15143743833';
+  // const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '15143743833';
 
   return (
     <footer style={{ background: '#000000', color: '#E5E7EB', paddingTop: 60 }}>
@@ -30,7 +30,6 @@ export default function Footer() {
               {[
                 { href: 'https://instagram.com', icon: <Instagram size={17} />, label: 'Instagram' },
                 { href: 'https://facebook.com',  icon: <Facebook size={17} />,  label: 'Facebook' },
-                { href: `https://wa.me/${whatsapp}`, icon: <MessageCircle size={17} />, label: 'WhatsApp' },
               ].map(s => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
                   style={{ width: 40, height: 40, background: 'rgba(255,255,255,0.08)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9CA3AF', textDecoration: 'none', transition: 'all 0.2s', border: '1px solid rgba(255,255,255,0.08)' }}
@@ -103,10 +102,10 @@ export default function Footer() {
                   Montréal, QC
                 </span>
               </div>
-              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer"
+              {/* <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#25D366', color: 'white', padding: '11px 18px', borderRadius: 12, fontSize: 13, fontWeight: 600, textDecoration: 'none', width: 'fit-content', boxShadow: '0 4px 12px rgba(37,211,102,0.25)' }}>
                 <MessageCircle size={15} /> Order via WhatsApp
-              </a>
+              </a> */}
             </div>
           </div>
         </div>

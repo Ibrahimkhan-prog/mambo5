@@ -183,7 +183,7 @@ export default function CartPage() {
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#8B1A1A', color: 'white', padding: '15px', borderRadius: 14, fontWeight: 700, fontSize: 16, textDecoration: 'none', boxShadow: '0 6px 20px rgba(139,26,26,0.3)' }}>
                 Checkout <ArrowRight size={18} />
               </Link>
-              <div style={{ textAlign: 'center', marginTop: 10, fontSize: 12, color: '#9CA3AF' }}>🔒 Secure payment via Stripe</div>
+              {/* <div style={{ textAlign: 'center', marginTop: 10, fontSize: 12, color: '#9CA3AF' }}>🔒 Secure payment via Stripe</div> */}
             </div>
           </div>
         </div>
