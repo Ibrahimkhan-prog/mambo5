@@ -20,7 +20,7 @@ export default function Footer() {
                 alt="Mambo 5 Restaurant"
                 width={200}
                 height={62}
-                style={{ height: 58, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
+                style={{ height: 70, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
               />
             </Link>
             <p style={{ fontSize: 14, lineHeight: 1.7, color: '#9CA3AF', marginBottom: 20, maxWidth: 280 }}>
