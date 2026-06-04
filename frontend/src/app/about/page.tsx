@@ -15,14 +15,20 @@ export default function AboutPage() {
 
   return (
     <>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&display=swap');`}</style>
       <Navbar />
       <main>
         {/* Hero */}
-        <section style={{ background: 'linear-gradient(135deg,#000,#1a0000,#8B1A1A)', padding: 'clamp(48px,10vw,80px) 20px', textAlign: 'center' }}>
-          <div style={{ maxWidth: 600, margin: '0 auto' }}>
-            <div style={{ fontSize: 56, marginBottom: 16 }}>🍕</div>
-            <h1 style={{ fontSize: 'clamp(1.8rem,6vw,3rem)', fontWeight: 800, color: 'white', marginBottom: 16 }}>30+ Years of Real Food</h1>
-            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 'clamp(15px,4vw,18px)', lineHeight: 1.7 }}>
+        <section style={{ background: 'linear-gradient(135deg,#0a0000 0%,#1a0000 50%,#2d0505 100%)', padding: 'clamp(100px,14vw,140px) 20px clamp(60px,10vw,80px)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 300, background: 'radial-gradient(ellipse, rgba(139,26,26,0.3) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <div style={{ maxWidth: 600, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#D4A017', marginBottom: 20, padding: '5px 16px', border: '1px solid rgba(212,160,23,0.25)', borderRadius: 100 }}>
+              Montreal · Since 1990
+            </div>
+            <h1 style={{ fontSize: 'clamp(2.5rem,6vw,4rem)', fontWeight: 800, color: 'white', marginBottom: 16, letterSpacing: '-0.02em', fontFamily: "'Playfair Display', serif" }}>
+              30+ Years of Real Food
+            </h1>
+            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 'clamp(15px,4vw,17px)', lineHeight: 1.7, maxWidth: 480, margin: '0 auto' }}>
               We&apos;re not a franchise. We&apos;re Mambo 5 — a real Montreal neighbourhood restaurant feeding families on St-Catherine Est since 1990.
             </p>
           </div>

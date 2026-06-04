@@ -24,12 +24,19 @@ export default function ContactPage() {
 
   return (
     <>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&display=swap');`}</style>
       <Navbar />
       <main>
         {/* Header */}
-        <section style={{ background: 'linear-gradient(135deg,#000,#1a0000,#8B1A1A)', padding: 'clamp(40px,10vw,64px) 20px', textAlign: 'center' }}>
-          <h1 style={{ fontSize: 'clamp(1.8rem,6vw,3rem)', fontWeight: 800, color: 'white', marginBottom: 12 }}>Get In Touch</h1>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 'clamp(14px,4vw,17px)' }}>We&apos;d love to hear from you. Call, message, or drop by!</p>
+        <section style={{ background: 'linear-gradient(135deg,#0a0000 0%,#1a0000 50%,#2d0505 100%)', padding: 'clamp(100px,14vw,140px) 20px clamp(60px,10vw,80px)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+          <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 300, background: 'radial-gradient(ellipse, rgba(139,26,26,0.3) 0%, transparent 70%)', pointerEvents: 'none' }} />
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#D4A017', marginBottom: 20, padding: '5px 16px', border: '1px solid rgba(212,160,23,0.25)', borderRadius: 100 }}>
+              We'd Love to Hear From You
+            </div>
+            <h1 style={{ fontSize: 'clamp(2.5rem,6vw,4rem)', fontWeight: 800, color: 'white', marginBottom: 12, letterSpacing: '-0.02em', fontFamily: "'Playfair Display', serif" }}>Get In Touch</h1>
+            <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 'clamp(14px,4vw,17px)' }}>Call, message, or drop by — we&apos;re always happy to help!</p>
+          </div>
         </section>
 
         {/* Main content */}
