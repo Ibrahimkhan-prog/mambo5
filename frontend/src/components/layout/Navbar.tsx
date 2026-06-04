@@ -264,7 +264,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
                   src="/images/mambo5-logo.png"
                   alt="Pizza Mambo 5"
                   width={280}
-                  height={100}
+                  height={120}
                   style={{ height: 100, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
                   priority
                 />
