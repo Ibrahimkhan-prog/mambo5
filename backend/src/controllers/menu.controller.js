@@ -34,7 +34,7 @@ exports.getCategories = async (req, res) => {
 
 // ─── Get All Menu Items ───────────────────────────────────────────────────────
 exports.getMenuItems = async (req, res) => {
-  const { category, search, featured, available, page = 1, limit = 50 } = req.query;
+  const { category, search, featured, available, page = 1, limit = 500 } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
 
   const where = {};
