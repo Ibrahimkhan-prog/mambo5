@@ -23,7 +23,7 @@ const categories = [
     name: 'Poutines',
     nameFr: 'Poutines',
     desc: '8 varieties',
-    image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&q=80',
+    image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&q=80',
   },
   {
     slug: 'burgers',
