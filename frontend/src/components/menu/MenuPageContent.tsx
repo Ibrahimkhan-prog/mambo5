@@ -44,10 +44,21 @@ export default function MenuPageContent() {
 
   return (
     <>
-          <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&display=swap');`}</style>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800&display=swap');
+        @keyframes shimmer {
+          0% { background-position: -800px 0; }
+          100% { background-position: 800px 0; }
+        }
+        .skeleton-shimmer {
+          background: linear-gradient(90deg, #e8e0e0 25%, #d4c8c8 50%, #e8e0e0 75%);
+          background-size: 800px 100%;
+          animation: shimmer 1.5s infinite linear;
+        }
+      `}</style>
+
       {/* Header */}
       <div style={{ background: 'linear-gradient(135deg,#0a0000 0%,#1a0000 50%,#2d0505 100%)', padding: '100px 0 64px', marginBottom: -28, position: 'relative', overflow: 'hidden' }}>
-        {/* decorative glow */}
         <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 300, background: 'radial-gradient(ellipse, rgba(139,26,26,0.3) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div className="max-w-7xl mx-auto px-4" style={{ textAlign: 'center', position: 'relative', zIndex: 1 }}>
           <div style={{ display: 'inline-block', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#D4A017', marginBottom: 14, padding: '5px 16px', border: '1px solid rgba(212,160,23,0.25)', borderRadius: 100 }}>
@@ -108,38 +119,23 @@ export default function MenuPageContent() {
         )}
 
         {/* Grid */}
-{isLoading ? (
-  <>
-    <style>{`
-      @keyframes shimmer {
-        0% { background-position: -800px 0; }
-        100% { background-position: 800px 0; }
-      }
-      .skeleton-shimmer {
-        background: linear-gradient(90deg, #e8e0e0 25%, #d4c8c8 50%, #e8e0e0 75%);
-        background-size: 800px 100%;
-        animation: shimmer 1.5s infinite linear;
-      }
-    `}</style>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
-      {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
-        <div key={i} style={{ background: '#f5f0f0', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
-          {/* Image placeholder */}
-          <div className="skeleton-shimmer" style={{ height: 200, width: '100%' }} />
-          {/* Content placeholder */}
-          <div style={{ padding: 16 }}>
-            <div className="skeleton-shimmer" style={{ height: 20, borderRadius: 6, marginBottom: 8, width: '70%' }} />
-            <div className="skeleton-shimmer" style={{ height: 14, borderRadius: 6, marginBottom: 16, width: '90%' }} />
-            <div className="skeleton-shimmer" style={{ height: 14, borderRadius: 6, marginBottom: 16, width: '60%' }} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div className="skeleton-shimmer" style={{ height: 22, borderRadius: 6, width: '35%' }} />
-              <div className="skeleton-shimmer" style={{ height: 40, width: 40, borderRadius: 12 }} />
-            </div>
+        {isLoading ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 24 }}>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+              <div key={i} style={{ background: '#f5f0f0', borderRadius: 20, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+                <div className="skeleton-shimmer" style={{ height: 200, width: '100%' }} />
+                <div style={{ padding: 16 }}>
+                  <div className="skeleton-shimmer" style={{ height: 20, borderRadius: 6, marginBottom: 8, width: '70%' }} />
+                  <div className="skeleton-shimmer" style={{ height: 14, borderRadius: 6, marginBottom: 16, width: '90%' }} />
+                  <div className="skeleton-shimmer" style={{ height: 14, borderRadius: 6, marginBottom: 16, width: '60%' }} />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="skeleton-shimmer" style={{ height: 22, borderRadius: 6, width: '35%' }} />
+                    <div className="skeleton-shimmer" style={{ height: 40, width: 40, borderRadius: 12 }} />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
-      ))}
-    </div>
-  </>
         ) : itemData?.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '80px 0' }}>
             <div style={{ fontSize: 64, marginBottom: 16 }}>🔍</div>
