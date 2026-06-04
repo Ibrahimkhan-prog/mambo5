@@ -109,13 +109,14 @@ export default function AboutPage() {
         </section>
 
         {/* CTA */}
-        <section style={{ background: '#8B1A1A', padding: 'clamp(40px,8vw,64px) 20px', textAlign: 'center' }}>
+        <section style={{ background: 'linear-gradient(135deg, #050000, #1a0000, #2d0000)', borderTop: '1px solid rgba(212,160,23,0.1)', padding: 'clamp(40px,8vw,64px) 20px', textAlign: 'center' }}>
           <div style={{ maxWidth: 560, margin: '0 auto' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#D4A017', marginBottom: 16 }}>Come Visit Us</div>
             <h2 style={{ fontSize: 'clamp(1.5rem,5vw,2rem)', fontWeight: 800, color: 'white', marginBottom: 12 }}>Come Taste the Difference</h2>
-            <p style={{ color: 'rgba(255,255,255,0.75)', marginBottom: 28, fontSize: 15 }}>Order online or visit us at 3583 Boul. St-Catherine Est, Montréal.</p>
+            <p style={{ color: 'rgba(255,255,255,0.55)', marginBottom: 28, fontSize: 15 }}>Order online or visit us at 3583 Boul. St-Catherine Est, Montréal.</p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link href="/menu" style={{ background: '#D4A017', color: '#1A0A00', padding: '13px 26px', borderRadius: 12, fontWeight: 700, textDecoration: 'none', fontSize: 15 }}>Browse Menu</Link>
-              <Link href="/contact" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '2px solid rgba(255,255,255,0.3)', padding: '13px 26px', borderRadius: 12, fontWeight: 600, textDecoration: 'none', fontSize: 15 }}>Contact Us</Link>
+              <Link href="/contact" style={{ background: 'rgba(255,255,255,0.06)', color: 'white', border: '1px solid rgba(255,255,255,0.15)', padding: '13px 26px', borderRadius: 12, fontWeight: 600, textDecoration: 'none', fontSize: 15 }}>Contact Us</Link>
             </div>
           </div>
         </section>
