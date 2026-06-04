@@ -23,7 +23,7 @@ const categories = [
     name: 'Poutines',
     nameFr: 'Poutines',
     desc: '8 varieties',
-    image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&q=80',
+    image: 'https://res.cloudinary.com/dg68ssli8/image/upload/v1780591581/Canadian_Poutine_with_the_BEST_GRAVY_step_by_step_tips_tricks_nb3mwd.jpg',
   },
   {
     slug: 'burgers',
