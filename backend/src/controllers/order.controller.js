@@ -168,3 +168,11 @@ exports.getAnalytics = async (req, res) => {
   ]);
   res.json({ success: true, data: { total_revenue: totalRevenue || 0, total_orders: totalOrders || 0, pending_orders: pendingOrders || 0, avg_order_value: totalOrders ? ((totalRevenue || 0) / totalOrders).toFixed(2) : 0 } });
 };
+exports.cancelOrder = async (req, res) => {
+  const order = await Order.findOne({ where: { order_number: req.params.orderNumber } });
+  if (!order) throw new AppError('Order not found', 404);
+  if (!['pending', 'confirmed'].includes(order.status))
+    throw new AppError('Order cannot be cancelled at this stage', 400);
+  await order.update({ status: 'cancelled' });
+  res.json({ success: true, message: 'Order cancelled successfully' });
+};
