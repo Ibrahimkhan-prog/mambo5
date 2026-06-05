@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ShoppingBag, Users, DollarSign, Clock, CheckCircle, ChefHat, Truck, Package, AlertCircle, ChevronDown, ChevronUp, Phone, MapPin } from 'lucide-react';
@@ -7,6 +7,23 @@ import Navbar from '@/components/layout/Navbar';
 import { useAuthStore } from '@/store/authStore';
 import { adminApi, orderApi, menuApi } from '@/lib/api';
 import toast from 'react-hot-toast';
+
+function playNotificationSound() {
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    oscillator.frequency.setValueAtTime(880, ctx.currentTime);
+    oscillator.frequency.setValueAtTime(660, ctx.currentTime + 0.1);
+    oscillator.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
+    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + 0.4);
+  } catch {}
+}
 
 const ORDER_STATUS_FLOW = ['pending','confirmed','preparing','ready','out_for_delivery','delivered'];
 const STATUS_LABELS: Record<string,string> = {
@@ -148,7 +165,7 @@ function OrderCard({ order, onAdvance }: { order: any; onAdvance: (id: string, s
             <div style={{ fontWeight: 800, color: '#111827', fontSize: 15 }}>{order.order_number}</div>
             <div style={{ fontSize: 13, color: '#6B7280', marginTop: 2 }}>{order.customer_name}</div>
             <div style={{ fontSize: 12, color: '#9CA3AF', marginTop: 1 }}>
-            {order.created_at ? new Date(order.created_at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
+              {order.created_at ? new Date(order.created_at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -164,17 +181,17 @@ function OrderCard({ order, onAdvance }: { order: any; onAdvance: (id: string, s
           </span>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {canAdvance && (
-  <button onClick={() => onAdvance(order.id, order.status)}
-    style={{ background: '#8B1A1A', color: 'white', border: 'none', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
-    → {STATUS_LABELS[ORDER_STATUS_FLOW[ORDER_STATUS_FLOW.indexOf(order.status) + 1]]}
-  </button>
-)}
-{['pending', 'confirmed'].includes(order.status) && (
-  <button onClick={() => onAdvance(order.id, 'cancel')}
-    style={{ background: 'rgba(239,68,68,0.1)', color: '#DC2626', border: '1.5px solid #DC2626', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
-    ✕ Cancel
-  </button>
-)}
+              <button onClick={() => onAdvance(order.id, order.status)}
+                style={{ background: '#8B1A1A', color: 'white', border: 'none', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+                → {STATUS_LABELS[ORDER_STATUS_FLOW[ORDER_STATUS_FLOW.indexOf(order.status) + 1]]}
+              </button>
+            )}
+            {['pending', 'confirmed'].includes(order.status) && (
+              <button onClick={() => onAdvance(order.id, 'cancel')}
+                style={{ background: 'rgba(239,68,68,0.1)', color: '#DC2626', border: '1.5px solid #DC2626', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+                ✕ Cancel
+              </button>
+            )}
             <button onClick={() => setExpanded(!expanded)}
               style={{ display: 'flex', alignItems: 'center', gap: 5, background: expanded ? '#F3F4F6' : 'white', color: '#374151', border: '1.5px solid #E5E7EB', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
               {expanded ? <><ChevronUp size={14}/> Hide Details</> : <><ChevronDown size={14}/> View Order</>}
@@ -204,32 +221,64 @@ export default function AdminPage() {
     enabled: user?.role === 'admin',
   });
 
+  const prevOrderIdsRef = useRef<Set<string>>(new Set<string>());
+  const [newOrderAlert, setNewOrderAlert] = useState(false);
+
   const { data: ordersData, refetch: refetchOrders } = useQuery({
     queryKey: ['admin-orders'],
     queryFn: async () => { const r = await adminApi.getOrders({ limit: 100 }); return r.data.data.orders; },
-    refetchInterval: 20000,
+    refetchInterval: 10000,
     enabled: user?.role === 'admin',
   });
 
+  useEffect(() => {
+    if (!ordersData) return;
+    const currentIds = new Set<string>(ordersData.map((o: any) => String(o.id)));
+    if (prevOrderIdsRef.current.size > 0) {
+      const newOrders = ordersData.filter((o: any) => !prevOrderIdsRef.current.has(String(o.id)) && o.status === 'pending');
+      if (newOrders.length > 0) {
+        playNotificationSound();
+        setNewOrderAlert(true);
+        setTimeout(() => setNewOrderAlert(false), 5000);
+        if (Notification.permission === 'granted') {
+          newOrders.forEach((o: any) => {
+            new Notification('🍕 New Order!', {
+              body: `${o.order_number} — $${Number(o.total).toFixed(2)} (${o.type})`,
+              icon: '/images/mambo5-logo.png',
+            });
+          });
+        }
+        toast.success(`🍕 New order received!`, { duration: 5000 });
+      }
+    }
+    prevOrderIdsRef.current = currentIds;
+  }, [ordersData]);
+
+  useEffect(() => {
+    if (user?.role === 'admin' && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }, [user]);
+
   const advanceStatus = async (orderId: string, currentStatus: string) => {
-  if (currentStatus === 'cancel') {
-    if (!confirm('Are you sure you want to cancel this order?')) return;
+    if (currentStatus === 'cancel') {
+      if (!confirm('Are you sure you want to cancel this order?')) return;
+      try {
+        await adminApi.updateOrder(orderId, 'cancelled');
+        toast.success('Order cancelled');
+        refetchOrders();
+      } catch { toast.error('Failed to cancel order'); }
+      return;
+    }
+    const idx = ORDER_STATUS_FLOW.indexOf(currentStatus);
+    if (idx >= ORDER_STATUS_FLOW.length - 1) return;
+    const next = ORDER_STATUS_FLOW[idx + 1];
     try {
-      await adminApi.updateOrder(orderId, 'cancelled');
-      toast.success('Order cancelled');
+      await adminApi.updateOrder(orderId, next);
+      toast.success(`✅ Updated to: ${STATUS_LABELS[next]}`);
       refetchOrders();
-    } catch { toast.error('Failed to cancel order'); }
-    return;
-  }
-  const idx = ORDER_STATUS_FLOW.indexOf(currentStatus);
-  if (idx >= ORDER_STATUS_FLOW.length - 1) return;
-  const next = ORDER_STATUS_FLOW[idx + 1];
-  try {
-    await adminApi.updateOrder(orderId, next);
-    toast.success(`✅ Updated to: ${STATUS_LABELS[next]}`);
-    refetchOrders();
-  } catch { toast.error('Failed to update order'); }
-};
+    } catch { toast.error('Failed to update order'); }
+  };
 
   const statCards = [
     { label: "Today's Revenue",  value: `$${Number(stats?.todayRevenue || 0).toFixed(2)}`, icon: <DollarSign size={20}/>, color: '#16A34A' },
@@ -286,12 +335,17 @@ export default function AdminPage() {
 
           {activeTab === 'orders' && (
             <div>
+              {newOrderAlert && (
+                <div style={{ background: 'linear-gradient(135deg, #16A34A, #15803D)', color: 'white', padding: '14px 18px', borderRadius: 12, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 14 }}>
+                  <span style={{ fontSize: 20 }}>🍕</span> New order just came in!
+                </div>
+              )}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
                 <h2 style={{ fontWeight: 700, color: '#111827', fontSize: 16 }}>
                   Order Management
                   {ordersData?.length ? <span style={{ marginLeft: 8, background: '#8B1A1A', color: 'white', fontSize: 11, fontWeight: 700, padding: '2px 9px', borderRadius: 100 }}>{ordersData.length}</span> : null}
                 </h2>
-                <span style={{ fontSize: 12, color: '#9CA3AF' }}>Click "View Order" to see full details · Auto-refreshes every 20s</span>
+                <span style={{ fontSize: 12, color: '#9CA3AF' }}>Auto-refreshes every 10s · Browser notifications enabled</span>
               </div>
               {!ordersData?.length ? (
                 <div style={{ background: 'white', borderRadius: 14, padding: '48px 20px', textAlign: 'center', color: '#9CA3AF', fontSize: 14 }}>
@@ -307,8 +361,8 @@ export default function AdminPage() {
               )}
             </div>
           )}
-          {activeTab === 'menu' && <MenuPanel />}
 
+          {activeTab === 'menu' && <MenuPanel />}
           {activeTab === 'coupons' && <CouponsPanel />}
         </div>
       </div>
@@ -337,8 +391,6 @@ function CouponsPanel() {
     } catch (err: any) { toast.error(err.response?.data?.message || 'Failed'); }
     finally { setCreating(false); }
   };
-
-
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
@@ -393,6 +445,7 @@ function CouponsPanel() {
     </div>
   );
 }
+
 function MenuPanel() {
   const { data: categories } = useQuery({
     queryKey: ['admin-categories'],
@@ -430,17 +483,13 @@ function MenuPanel() {
     setSaving(true);
     try {
       let image_url = form.image_url;
-
-      // Upload image first if a new file was selected
       if (imageFile) {
         setUploading(true);
         const res = await menuApi.uploadImage(imageFile);
         image_url = res.data.data.url;
         setUploading(false);
       }
-
       const payload = { ...form, image_url, base_price: parseFloat(form.base_price) };
-
       if (editingId) {
         await menuApi.updateItem(editingId, payload);
         toast.success('Item updated!');
@@ -448,8 +497,6 @@ function MenuPanel() {
         await menuApi.createItem(payload);
         toast.success('Item created!');
       }
-
-      // Reset form
       setForm({ name: '', description: '', category_id: '', base_price: '', image_url: '', is_available: true, is_featured: false });
       setImageFile(null);
       setImagePreview('');
@@ -483,7 +530,6 @@ function MenuPanel() {
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
-      {/* Form */}
       <div style={{ background: 'white', borderRadius: 14, padding: 20 }}>
         <h3 style={{ fontWeight: 700, color: '#111827', marginBottom: 16, fontSize: 15 }}>
           {editingId ? '✏️ Edit Item' : '➕ Add Menu Item'}
@@ -511,8 +557,6 @@ function MenuPanel() {
             <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Base Price ($)</label>
             <input type="number" value={form.base_price} onChange={e => setForm(p => ({ ...p, base_price: e.target.value }))} placeholder="12.99" required min="0" step="0.01" style={inp} />
           </div>
-
-          {/* Image Upload */}
           <div>
             <label style={{ display: 'block', fontWeight: 600, fontSize: 12, color: '#374151', marginBottom: 4 }}>Item Image</label>
             <input type="file" accept="image/*" onChange={handleImageChange}
@@ -525,7 +569,6 @@ function MenuPanel() {
               </div>
             )}
           </div>
-
           <div style={{ display: 'flex', gap: 16 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
               <input type="checkbox" checked={form.is_available} onChange={e => setForm(p => ({ ...p, is_available: e.target.checked }))} />
@@ -536,7 +579,6 @@ function MenuPanel() {
               Featured
             </label>
           </div>
-
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="submit" disabled={saving || uploading}
               style={{ flex: 1, background: '#8B1A1A', color: 'white', border: 'none', padding: 11, borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
@@ -552,7 +594,6 @@ function MenuPanel() {
         </form>
       </div>
 
-      {/* Item List */}
       <div style={{ background: 'white', borderRadius: 14, padding: 20 }}>
         <h3 style={{ fontWeight: 700, color: '#111827', marginBottom: 14, fontSize: 15 }}>
           Menu Items <span style={{ color: '#9CA3AF', fontWeight: 400 }}>({menuItems?.length || 0})</span>
