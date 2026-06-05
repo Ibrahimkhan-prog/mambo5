@@ -161,3 +161,32 @@ exports.sendPaymentReceipt = async (email, name, order) => {
     </div></body></html>
   `);
 };
+
+// ─── New Order Admin Notification ─────────────────────────────────────────────
+exports.sendNewOrderNotification = async (adminEmail, order) => {
+  await sendEmail(adminEmail, `🔔 New Order — ${order.order_number}`, `
+    <!DOCTYPE html><html><head><style>${brandStyles}</style></head><body>
+    <div class="container">
+      <div class="header">
+        <h1>🍕 ${RESTAURANT_NAME}</h1>
+        <p>New Order Received!</p>
+      </div>
+      <div class="body">
+        <h2>🔔 New Order: ${order.order_number}</h2>
+        <div class="order-box">
+          <div class="order-row"><span>Customer</span><strong>${order.customer_name}</strong></div>
+          <div class="order-row"><span>Phone</span><span>${order.customer_phone || 'N/A'}</span></div>
+          <div class="order-row"><span>Type</span><span>${order.type === 'delivery' ? '🚗 Delivery' : '🏪 Pickup'}</span></div>
+          <div class="order-row"><span>Payment</span><span>${order.payment_method === 'cash' ? '💵 Cash on ' + (order.type === 'delivery' ? 'Delivery' : 'Pickup') : '💳 Card'}</span></div>
+          ${order.delivery_address ? `<div class="order-row"><span>Address</span><span>${order.delivery_address.street}, ${order.delivery_address.city}</span></div>` : ''}
+          <div class="order-row"><span>Subtotal</span><span>$${order.subtotal}</span></div>
+          <div class="order-row"><span>Tax</span><span>$${order.tax}</span></div>
+          <div class="order-row total-row"><span>Total</span><span>$${order.total} CAD</span></div>
+        </div>
+        ${order.notes ? `<p><strong>Notes:</strong> ${order.notes}</p>` : ''}
+        <a href="${FRONTEND_URL}/admin/orders" class="btn">View in Admin Panel</a>
+      </div>
+      <div class="footer">${RESTAURANT_NAME} • ${RESTAURANT_PHONE}</div>
+    </div></body></html>
+  `);
+};

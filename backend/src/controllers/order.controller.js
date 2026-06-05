@@ -83,6 +83,12 @@ exports.createOrder = async (req, res) => {
   await OrderItem.bulkCreate(orderItemsData.map(item => ({ ...item, order_id: order.id })));
   if (validCoupon) await validCoupon.increment('used_count');
   if (customer_email) emailService.sendOrderConfirmation(customer_email, customer_name, order).catch(err => logger.error('Order email error:', err));
+
+// Notify admin of new order
+const adminEmail = process.env.EMAIL_USER;
+if (adminEmail) {
+  emailService.sendNewOrderNotification(adminEmail, order).catch(err => logger.error('Admin notification error:', err));
+}
   const fullOrder = await Order.findByPk(order.id, { include: [{ model: OrderItem, as: 'items' }] });
   res.status(201).json({ success: true, message: 'Order placed successfully', data: { order: fullOrder } });
 };
