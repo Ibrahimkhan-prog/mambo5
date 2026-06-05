@@ -148,7 +148,7 @@ function OrderCard({ order, onAdvance }: { order: any; onAdvance: (id: string, s
             <div style={{ fontWeight: 800, color: '#111827', fontSize: 15 }}>{order.order_number}</div>
             <div style={{ fontSize: 13, color: '#6B7280', marginTop: 2 }}>{order.customer_name}</div>
             <div style={{ fontSize: 12, color: '#9CA3AF', marginTop: 1 }}>
-              {new Date(order.created_at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            {order.created_at ? new Date(order.created_at).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
@@ -164,11 +164,17 @@ function OrderCard({ order, onAdvance }: { order: any; onAdvance: (id: string, s
           </span>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {canAdvance && (
-              <button onClick={() => onAdvance(order.id, order.status)}
-                style={{ background: '#8B1A1A', color: 'white', border: 'none', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
-                → {STATUS_LABELS[ORDER_STATUS_FLOW[ORDER_STATUS_FLOW.indexOf(order.status) + 1]]}
-              </button>
-            )}
+  <button onClick={() => onAdvance(order.id, order.status)}
+    style={{ background: '#8B1A1A', color: 'white', border: 'none', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+    → {STATUS_LABELS[ORDER_STATUS_FLOW[ORDER_STATUS_FLOW.indexOf(order.status) + 1]]}
+  </button>
+)}
+{['pending', 'confirmed'].includes(order.status) && (
+  <button onClick={() => onAdvance(order.id, 'cancel')}
+    style={{ background: 'rgba(239,68,68,0.1)', color: '#DC2626', border: '1.5px solid #DC2626', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 700 }}>
+    ✕ Cancel
+  </button>
+)}
             <button onClick={() => setExpanded(!expanded)}
               style={{ display: 'flex', alignItems: 'center', gap: 5, background: expanded ? '#F3F4F6' : 'white', color: '#374151', border: '1.5px solid #E5E7EB', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
               {expanded ? <><ChevronUp size={14}/> Hide Details</> : <><ChevronDown size={14}/> View Order</>}
@@ -206,15 +212,24 @@ export default function AdminPage() {
   });
 
   const advanceStatus = async (orderId: string, currentStatus: string) => {
-    const idx = ORDER_STATUS_FLOW.indexOf(currentStatus);
-    if (idx >= ORDER_STATUS_FLOW.length - 1) return;
-    const next = ORDER_STATUS_FLOW[idx + 1];
+  if (currentStatus === 'cancel') {
+    if (!confirm('Are you sure you want to cancel this order?')) return;
     try {
-      await adminApi.updateOrder(orderId, next);
-      toast.success(`✅ Updated to: ${STATUS_LABELS[next]}`);
+      await adminApi.updateOrder(orderId, 'cancelled');
+      toast.success('Order cancelled');
       refetchOrders();
-    } catch { toast.error('Failed to update order'); }
-  };
+    } catch { toast.error('Failed to cancel order'); }
+    return;
+  }
+  const idx = ORDER_STATUS_FLOW.indexOf(currentStatus);
+  if (idx >= ORDER_STATUS_FLOW.length - 1) return;
+  const next = ORDER_STATUS_FLOW[idx + 1];
+  try {
+    await adminApi.updateOrder(orderId, next);
+    toast.success(`✅ Updated to: ${STATUS_LABELS[next]}`);
+    refetchOrders();
+  } catch { toast.error('Failed to update order'); }
+};
 
   const statCards = [
     { label: "Today's Revenue",  value: `$${Number(stats?.todayRevenue || 0).toFixed(2)}`, icon: <DollarSign size={20}/>, color: '#16A34A' },

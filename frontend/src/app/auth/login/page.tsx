@@ -12,11 +12,28 @@ export default function LoginPage() {
   const router = useRouter();
   const setAuth = useAuthStore(s => s.setAuth);
   const [form, setForm] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({ email: '', password: '' });
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const validateEmail = (value: string) => {
+    if (!value) return 'Email is required';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Please enter a valid email address';
+    return '';
+  };
+
+  const validatePassword = (value: string) => {
+    if (!value) return 'Password is required';
+    return '';
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const emailErr = validateEmail(form.email);
+    const passwordErr = validatePassword(form.password);
+    setErrors({ email: emailErr, password: passwordErr });
+    if (emailErr || passwordErr) return;
+
     setLoading(true);
     try {
       const res = await authApi.login(form);
@@ -28,7 +45,12 @@ export default function LoginPage() {
     } finally { setLoading(false); }
   };
 
-  const inp: React.CSSProperties = { width: '100%', padding: '13px 14px 13px 44px', border: '2px solid #E5E7EB', borderRadius: 12, fontSize: 15, outline: 'none', fontFamily: 'inherit', background: 'white', boxSizing: 'border-box' as const };
+  const getInputStyle = (hasError: boolean): React.CSSProperties => ({
+    width: '100%', padding: '13px 14px 13px 44px', borderRadius: 12, fontSize: 15,
+    outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
+    border: `2px solid ${hasError ? '#DC2626' : '#E5E7EB'}`,
+    background: hasError ? '#FEF2F2' : 'white',
+  });
 
   return (
     <div style={{ minHeight: '100svh', background: 'linear-gradient(135deg,#000000,#1a0000,#3d0000)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
@@ -43,26 +65,46 @@ export default function LoginPage() {
 
         <div style={{ background: 'white', borderRadius: 22, padding: 'clamp(22px,5vw,32px)', boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ position: 'relative' }}>
-              <Mail size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-              <input type="email" placeholder="Email address" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                required style={inp}
-                onFocus={e => (e.target as HTMLElement).style.borderColor = '#8B1A1A'}
-                onBlur={e => (e.target as HTMLElement).style.borderColor = '#E5E7EB'} />
+
+            {/* Email */}
+            <div>
+              <div style={{ position: 'relative' }}>
+                <Mail size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: errors.email ? '#DC2626' : '#9CA3AF' }} />
+                <input
+                  type="text"
+                  placeholder="Email address"
+                  value={form.email}
+                  onChange={e => { setForm(f => ({ ...f, email: e.target.value })); if (errors.email) setErrors(er => ({ ...er, email: validateEmail(e.target.value) })); }}
+                  onBlur={() => setErrors(er => ({ ...er, email: validateEmail(form.email) }))}
+                  style={getInputStyle(!!errors.email)}
+                />
+              </div>
+              {errors.email && <p style={{ color: '#DC2626', fontSize: 12, marginTop: 5, marginLeft: 4 }}>⚠️ {errors.email}</p>}
             </div>
-            <div style={{ position: 'relative' }}>
-              <Lock size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#9CA3AF' }} />
-              <input type={showPw ? 'text' : 'password'} placeholder="Password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
-                required style={{ ...inp, paddingRight: 44 }}
-                onFocus={e => (e.target as HTMLElement).style.borderColor = '#8B1A1A'}
-                onBlur={e => (e.target as HTMLElement).style.borderColor = '#E5E7EB'} />
-              <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: 'absolute', right: 13, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', padding: 2 }}>
-                {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
+
+            {/* Password */}
+            <div>
+              <div style={{ position: 'relative' }}>
+                <Lock size={16} style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: errors.password ? '#DC2626' : '#9CA3AF' }} />
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  placeholder="Password"
+                  value={form.password}
+                  onChange={e => { setForm(f => ({ ...f, password: e.target.value })); if (errors.password) setErrors(er => ({ ...er, password: validatePassword(e.target.value) })); }}
+                  onBlur={() => setErrors(er => ({ ...er, password: validatePassword(form.password) }))}
+                  style={{ ...getInputStyle(!!errors.password), paddingRight: 44 }}
+                />
+                <button type="button" onClick={() => setShowPw(!showPw)} style={{ position: 'absolute', right: 13, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF', padding: 2 }}>
+                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {errors.password && <p style={{ color: '#DC2626', fontSize: 12, marginTop: 5, marginLeft: 4 }}>⚠️ {errors.password}</p>}
             </div>
+
             <div style={{ textAlign: 'right' }}>
               <Link href="/auth/forgot-password" style={{ fontSize: 13, color: '#8B1A1A', textDecoration: 'none', fontWeight: 500 }}>Forgot password?</Link>
             </div>
+
             <button type="submit" disabled={loading}
               style={{ background: loading ? '#9CA3AF' : '#8B1A1A', color: 'white', border: 'none', padding: '14px', borderRadius: 12, fontWeight: 700, fontSize: 16, cursor: loading ? 'not-allowed' : 'pointer' }}>
               {loading ? 'Signing in...' : 'Sign In'}
@@ -72,9 +114,6 @@ export default function LoginPage() {
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 14, color: '#6B7280' }}>
             Don&apos;t have an account?{' '}
             <Link href="/auth/register" style={{ color: '#8B1A1A', fontWeight: 700, textDecoration: 'none' }}>Create one</Link>
-          </div>
-          <div style={{ marginTop: 18, padding: '12px 14px', background: 'rgba(212,160,23,0.08)', border: '1px solid rgba(212,160,23,0.2)', borderRadius: 10, fontSize: 12, color: '#92600A' }}>
-            <strong>Admin demo:</strong> admin@mambo5pizza.ca / Mambo5Admin2024!
           </div>
         </div>
         <div style={{ textAlign: 'center', marginTop: 18 }}>
