@@ -15,11 +15,24 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.name || !form.email || !form.subject || !form.message) {
+      toast.error('Please fill in all fields');
+      return;
+    }
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1000));
-    toast.success('Message sent! We\'ll get back to you within 24 hours.');
-    setForm({ name: '', email: '', subject: '', message: '' });
-    setLoading(false);
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      toast.success("Message sent! We'll get back to you within 24 hours.");
+      setForm({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      toast.error('Failed to send message. Please call us at 514-374-3833.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

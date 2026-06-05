@@ -103,3 +103,9 @@ export const uploadApi = {
     return api.post('/upload/image', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
   },
 };
+// ─── Keep-alive ping to prevent backend sleeping ──────────────────────────
+if (typeof window !== 'undefined') {
+  const ping = () => api.get('/health').catch(() => {});
+  ping();
+  setInterval(ping, 4 * 60 * 1000); // every 4 minutes
+}
