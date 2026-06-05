@@ -17,7 +17,7 @@ export default function Testimonials() {
     queryFn: async () => { const res = await reviewApi.getAll(); return res.data.data.reviews as Review[]; },
   });
 
-  const reviews = data?.filter(r => r.is_featured).length ? data.filter(r => r.is_featured) : STATIC_REVIEWS;
+  const reviews = STATIC_REVIEWS;
 
   return (
     <section style={{ padding: 'clamp(40px,8vw,72px) 20px', background: 'linear-gradient(135deg,#0a0000,#1a0000,#3D0E0E)' }}>
