@@ -153,6 +153,27 @@ export default function TrackPage() {
             </div>
           </div>
 
+{/* Cancel order button - only for pending/confirmed */}
+          {['pending', 'confirmed'].includes(order.status) && (
+            <div style={{ background: 'white', borderRadius: 20, padding: 20, marginBottom: 16, textAlign: 'center' }}>
+              <p style={{ fontSize: 13, color: '#6B7280', marginBottom: 12 }}>Need to cancel your order?</p>
+              <button
+                onClick={async () => {
+                  if (!confirm('Are you sure you want to cancel this order?')) return;
+                  try {
+                    await orderApi.cancelOrder(order.order_number);
+                    setOrder(o => o ? { ...o, status: 'cancelled' } : o);
+                    alert('Your order has been cancelled.');
+                  } catch {
+                    alert('Could not cancel. Please call us at 514-374-3833.');
+                  }
+                }}
+                style={{ background: 'rgba(239,68,68,0.08)', color: '#DC2626', border: '1.5px solid #DC2626', padding: '10px 24px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+                ✕ Cancel Order
+              </button>
+            </div>
+          )}
+
           <div style={{ textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
             Questions? Call{' '}
             <a href="tel:5143743833" style={{ color: '#8B1A1A', fontWeight: 600 }}>514-374-3833</a>

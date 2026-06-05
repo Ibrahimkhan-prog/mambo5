@@ -30,6 +30,7 @@ function CheckoutForm() {
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({ customer_name: '', customer_email: '', customer_phone: '' });
   const [form, setForm] = useState({
     customer_name: user?.name || '',
     customer_email: user?.email || '',
@@ -38,13 +39,25 @@ function CheckoutForm() {
     instructions: '', notes: '',
   });
 
-  const handleField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const handleField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm(f => ({ ...f, [k]: e.target.value }));
+    if (k in errors) setErrors(er => ({ ...er, [k]: '' }));
+  };
+
+  const validateEmail = (v: string) => {
+    if (!v) return '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Please enter a valid email address';
+    return '';
+  };
 
   const validateStep1 = () => {
-    if (!form.customer_name || !form.customer_email || !form.customer_phone) {
-      toast.error('Please fill in your name, email and phone'); return false;
-    }
+    const newErrors = {
+      customer_name: !form.customer_name.trim() ? 'Full name is required' : '',
+      customer_email: validateEmail(form.customer_email),
+      customer_phone: !form.customer_phone.trim() ? 'Phone number is required' : '',
+    };
+    setErrors(newErrors);
+    if (Object.values(newErrors).some(e => e)) return false;
     if (orderType === 'delivery' && (!form.street || !form.postal_code)) {
       toast.error('Please enter your delivery address'); return false;
     }
@@ -65,7 +78,7 @@ function CheckoutForm() {
         type: orderType,
         payment_method: 'cash',
         customer_name: form.customer_name,
-        customer_email: form.customer_email,
+        customer_email: form.customer_email || undefined,
         customer_phone: form.customer_phone,
         notes: form.notes,
         coupon_code: couponCode || undefined,
@@ -83,12 +96,15 @@ function CheckoutForm() {
     } finally { setLoading(false); }
   };
 
-  const inp: React.CSSProperties = {
-    width: '100%', padding: '12px 14px', border: '2px solid #E5E7EB',
-    borderRadius: 12, fontSize: 14, outline: 'none', fontFamily: 'inherit', background: 'white',
-  };
-  const fcs = (e: any) => (e.target.style.borderColor = '#8B1A1A');
-  const blr = (e: any) => (e.target.style.borderColor = '#E5E7EB');
+  const getInp = (hasError: boolean): React.CSSProperties => ({
+    width: '100%', padding: '12px 14px', borderRadius: 12, fontSize: 14,
+    outline: 'none', fontFamily: 'inherit',
+    border: `2px solid ${hasError ? '#DC2626' : '#E5E7EB'}`,
+    background: hasError ? '#FEF2F2' : 'white',
+  });
+
+  const fcs = (e: any) => { if (!e.target.style.borderColor.includes('DC2626')) e.target.style.borderColor = '#8B1A1A'; };
+  const blr = (e: any) => { if (!e.target.style.borderColor.includes('DC2626')) e.target.style.borderColor = '#E5E7EB'; };
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
@@ -112,17 +128,37 @@ function CheckoutForm() {
                 {orderType === 'delivery' ? <><Truck size={18} color="#8B1A1A" /> Delivery Details</> : <><Store size={18} color="#8B1A1A" /> Pickup Details</>}
               </h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {[
-                  { k: 'customer_name', l: 'Full Name *', p: 'Jean Tremblay', t: 'text' },
-                  { k: 'customer_email', l: 'Email *', p: 'you@example.com', t: 'email' },
-                  { k: 'customer_phone', l: 'Phone *', p: '514-xxx-xxxx', t: 'tel' },
-                ].map(f => (
-                  <div key={f.k}>
-                    <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>{f.l}</label>
-                    <input type={f.t} placeholder={f.p} value={(form as any)[f.k]} onChange={handleField(f.k)}
-                      required style={inp} onFocus={fcs} onBlur={blr} />
-                  </div>
-                ))}
+
+                {/* Full Name */}
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>Full Name *</label>
+                  <input type="text" placeholder="Jean Tremblay" value={form.customer_name}
+                    onChange={handleField('customer_name')}
+                    onBlur={() => setErrors(er => ({ ...er, customer_name: !form.customer_name.trim() ? 'Full name is required' : '' }))}
+                    style={getInp(!!errors.customer_name)} onFocus={fcs} />
+                  {errors.customer_name && <p style={{ color: '#DC2626', fontSize: 12, marginTop: 4 }}>⚠️ {errors.customer_name}</p>}
+                </div>
+
+                {/* Email (optional) */}
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>Email <span style={{ color: '#9CA3AF', fontWeight: 400 }}>(optional)</span></label>
+                  <input type="text" placeholder="you@example.com" value={form.customer_email}
+                    onChange={handleField('customer_email')}
+                    onBlur={() => setErrors(er => ({ ...er, customer_email: validateEmail(form.customer_email) }))}
+                    style={getInp(!!errors.customer_email)} onFocus={fcs} />
+                  {errors.customer_email && <p style={{ color: '#DC2626', fontSize: 12, marginTop: 4 }}>⚠️ {errors.customer_email}</p>}
+                </div>
+
+                {/* Phone */}
+                <div>
+                  <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>Phone *</label>
+                  <input type="tel" placeholder="514-xxx-xxxx" value={form.customer_phone}
+                    onChange={handleField('customer_phone')}
+                    onBlur={() => setErrors(er => ({ ...er, customer_phone: !form.customer_phone.trim() ? 'Phone number is required' : '' }))}
+                    style={getInp(!!errors.customer_phone)} onFocus={fcs} />
+                  {errors.customer_phone && <p style={{ color: '#DC2626', fontSize: 12, marginTop: 4 }}>⚠️ {errors.customer_phone}</p>}
+                </div>
+
                 {orderType === 'delivery' && (
                   <>
                     <div style={{ fontWeight: 700, color: '#1A0A00', fontSize: 15, paddingTop: 8, borderTop: '2px solid #F3F4F6' }}>Delivery Address</div>
@@ -135,7 +171,7 @@ function CheckoutForm() {
                       <div key={f.k}>
                         <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>{f.l}</label>
                         <input type="text" placeholder={f.p} value={(form as any)[f.k]} onChange={handleField(f.k)}
-                          style={inp} onFocus={fcs} onBlur={blr} />
+                          style={getInp(false)} onFocus={fcs} onBlur={blr} />
                       </div>
                     ))}
                   </>
@@ -143,7 +179,7 @@ function CheckoutForm() {
                 <div>
                   <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>Order Notes</label>
                   <textarea placeholder="Any special requests?" value={form.notes} onChange={handleField('notes')}
-                    style={{ ...inp, height: 80, resize: 'none' }} onFocus={fcs} onBlur={blr} />
+                    style={{ ...getInp(false), height: 80, resize: 'none' }} onFocus={fcs} onBlur={blr} />
                 </div>
               </div>
               <button onClick={() => { if (validateStep1()) setStep(2); }}
@@ -156,7 +192,6 @@ function CheckoutForm() {
           {step === 2 && (
             <div style={{ background: 'white', borderRadius: 20, padding: 28 }}>
               <h2 style={{ fontWeight: 700, color: '#1A0A00', fontSize: 18, marginBottom: 20 }}>Confirm Your Order</h2>
-
               <div style={{ padding: '16px 18px', background: 'rgba(22,163,74,0.06)', border: '2px solid rgba(22,163,74,0.2)', borderRadius: 14, marginBottom: 24, display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div style={{ fontSize: 32 }}>💵</div>
                 <div>
@@ -168,7 +203,6 @@ function CheckoutForm() {
                   </div>
                 </div>
               </div>
-
               <div style={{ background: '#FFF8F0', borderRadius: 12, padding: 16, marginBottom: 20 }}>
                 <div style={{ fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 10 }}>Order ({items.length} items)</div>
                 {items.map(i => (
@@ -178,7 +212,6 @@ function CheckoutForm() {
                   </div>
                 ))}
               </div>
-
               <div style={{ display: 'flex', gap: 12 }}>
                 <button onClick={() => setStep(1)}
                   style={{ flex: '0 0 auto', padding: '14px 20px', border: '2px solid #E5E7EB', borderRadius: 14, fontWeight: 600, cursor: 'pointer', background: 'white', color: '#374151', fontSize: 15 }}>
