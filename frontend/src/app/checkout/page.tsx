@@ -10,7 +10,7 @@ import { orderApi } from '@/lib/api';
 import toast from 'react-hot-toast';
 
 const TAX_RATE = 0.14975;
-const DELIVERY_FEE = 3.99;
+const DELIVERY_FEE = 0;
 const FREE_DELIVERY_MIN = 40;
 
 function CheckoutForm() {
