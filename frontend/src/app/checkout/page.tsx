@@ -1,5 +1,5 @@
 'use client';
-import { useState, Suspense } from 'react';
+import { useState, Suspense, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Truck, Store, Banknote, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
@@ -17,7 +17,22 @@ function CheckoutForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { items, subtotal, clearCart } = useCartStore();
-  const { user } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      router.push(`/auth/login?redirect=/checkout?${searchParams.toString()}`);
+    }
+  }, [isAuthenticated, user]);
+
+  if (!isAuthenticated || !user) return (
+    <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ textAlign: 'center' }}>
+        <div style={{ fontSize: 48, marginBottom: 12 }}>🔒</div>
+        <p style={{ color: '#6B7280' }}>Redirecting to login...</p>
+      </div>
+    </div>
+  );
 
   const orderType = (searchParams.get('type') as 'delivery' | 'pickup') || 'delivery';
   const couponCode = searchParams.get('coupon') || '';

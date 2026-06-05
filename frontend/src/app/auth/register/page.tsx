@@ -45,7 +45,9 @@ export default function RegisterPage() {
       const res = await authApi.register(form);
       setAuth(res.data.data.user, res.data.data.accessToken);
       toast.success('Account created! Welcome to Mambo 5 🍕');
-      router.push('/menu');
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect');
+      router.push(redirect || '/menu');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Registration failed');
     } finally { setLoading(false); }
@@ -134,7 +136,7 @@ export default function RegisterPage() {
 
           <div style={{ textAlign: 'center', marginTop: 16, fontSize: 14, color: '#6B7280' }}>
             Already have an account?{' '}
-            <Link href="/auth/login" style={{ color: '#8B1A1A', fontWeight: 700, textDecoration: 'none' }}>Sign in</Link>
+            <Link href={`/auth/login${typeof window !== 'undefined' ? window.location.search : ''}`} style={{ color: '#8B1A1A', fontWeight: 700, textDecoration: 'none' }}>Sign in</Link>
           </div>
         </div>
         <div style={{ textAlign: 'center', marginTop: 16 }}>

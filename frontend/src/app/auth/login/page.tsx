@@ -39,7 +39,9 @@ export default function LoginPage() {
       const res = await authApi.login(form);
       setAuth(res.data.data.user, res.data.data.accessToken);
       toast.success(`Welcome back, ${res.data.data.user.name.split(' ')[0]}! 🍕`);
-      router.push(res.data.data.user.role === 'admin' ? '/admin' : '/menu');
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect');
+      router.push(res.data.data.user.role === 'admin' ? '/admin' : redirect || '/menu');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Login failed');
     } finally { setLoading(false); }
@@ -113,7 +115,7 @@ export default function LoginPage() {
 
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 14, color: '#6B7280' }}>
             Don&apos;t have an account?{' '}
-            <Link href="/auth/register" style={{ color: '#8B1A1A', fontWeight: 700, textDecoration: 'none' }}>Create one</Link>
+            <Link href={`/auth/register${typeof window !== 'undefined' ? window.location.search : ''}`} style={{ color: '#8B1A1A', fontWeight: 700, textDecoration: 'none' }}>Create one</Link>
           </div>
         </div>
         <div style={{ textAlign: 'center', marginTop: 18 }}>
