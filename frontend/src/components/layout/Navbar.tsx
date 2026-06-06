@@ -225,7 +225,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
           border-left: 1px solid rgba(255,255,255,0.07);
           z-index: 151;
           overflow-y: auto;
-          animation: slide-in 0.3s ease;
+          animation: slide-in 0.3s ease;f
           padding: 24px 20px;
         }
         @keyframes slide-in {
@@ -256,7 +256,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
       <div className="nb-root">
         <nav className="nb-main">
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 72 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 90 }}>
 
               {/* Logo */}
               <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
@@ -265,7 +265,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
                   alt="Pizza Mambo 5"
                   width={280}
                   height={120}
-                  style={{ height: 100, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
+                  style={{ height: 80, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
                   priority
                 />
               </Link>
