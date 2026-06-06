@@ -256,7 +256,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
       <div className="nb-root">
         <nav className="nb-main">
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 24px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 120 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 150 }}>
 
               {/* Logo */}
               <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }}>
@@ -265,7 +265,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
                   alt="Pizza Mambo 5"
                   width={280}
                   height={120}
-                  style={{ height: 110, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
+                  style={{ height: 140, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
                   priority
                 />
               </Link>
