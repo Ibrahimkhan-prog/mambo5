@@ -59,7 +59,7 @@ export default function LoginPage() {
       <div style={{ width: '100%', maxWidth: 420 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <Link href="/" style={{ textDecoration: 'none', display: 'inline-block', marginBottom: 16 }}>
-            <Image src="/images/mambo5-logo.jpg" alt="Mambo 5" width={220} height={70} style={{ height: 64, width: 'auto', objectFit: 'contain', maxWidth: '70vw' }} />
+            <Image src="/images/mambo5-logo.png" alt="Mambo 5" width={220} height={70} style={{ height: 64, width: 'auto', objectFit: 'contain', maxWidth: '70vw' }} />
           </Link>
           <h1 style={{ color: 'white', fontSize: 'clamp(20px,5vw,26px)', fontWeight: 800, marginBottom: 6 }}>Welcome back</h1>
           <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: 14 }}>Sign in to track orders and save your favourites</p>
