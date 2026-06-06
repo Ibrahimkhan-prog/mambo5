@@ -265,7 +265,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
                   alt="Pizza Mambo 5"
                   width={280}
                   height={120}
-                  style={{ height: 140, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }}
+                  style={{ height: 140, width: 'auto', objectFit: 'contain' }}
                   priority
                 />
               </Link>
@@ -342,7 +342,7 @@ const isHome = pathname === '/' || pathname === '/menu' || pathname === '/about'
             <div className="nb-mobile-panel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
                 <Image src="/images/mambo5-logo.png" alt="Mambo 5" width={120} height={38}
-        style={{ height: 70, width: 'auto', objectFit: 'contain', filter: 'brightness(10)' }} />
+        style={{ height: 70, width: 'auto', objectFit: 'contain' }} />
                 <button className="nb-ham" onClick={() => setMobileOpen(false)}><X size={18} /></button>
               </div>
 
