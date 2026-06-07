@@ -67,10 +67,10 @@ function CheckoutForm() {
 
   const validateStep1 = () => {
     const newErrors = {
-      customer_name: !form.customer_name.trim() ? 'Full name is required' : '',
-      customer_email: validateEmail(form.customer_email),
-      customer_phone: !form.customer_phone.trim() ? 'Phone number is required' : '',
-    };
+  customer_name: !form.customer_name.trim() ? 'Full name is required' : '',
+  customer_email: form.customer_email ? validateEmail(form.customer_email) : '',
+  customer_phone: !form.customer_phone.trim() ? 'Phone number is required' : '',
+};
     setErrors(newErrors);
     if (Object.values(newErrors).some(e => e)) return false;
     if (orderType === 'delivery' && (!form.street || !form.postal_code)) {
