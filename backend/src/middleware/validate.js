@@ -41,6 +41,6 @@ exports.validateOrder = validate([
   body('items.*.quantity').isInt({ min: 1 }).withMessage('Quantity must be at least 1'),
   body('type').isIn(['delivery', 'pickup']).withMessage('Order type must be delivery or pickup'),
   body('customer_name').trim().notEmpty().withMessage('Customer name is required'),
-  body('customer_email').isEmail().withMessage('Valid email is required'),
+  body('customer_email').optional({ checkFalsy: true }).isEmail().withMessage('Valid email is required'),
   body('customer_phone').notEmpty().withMessage('Phone number is required'),
 ]);
