@@ -72,7 +72,7 @@ function CheckoutForm() {
   customer_phone: !form.customer_phone.trim() ? 'Phone number is required' : '',
 };
     setErrors(newErrors);
-    if (Object.values(newErrors).some(e => e)) return false;
+    if (newErrors.customer_name || newErrors.customer_phone) return false;
     if (orderType === 'delivery' && (!form.street || !form.postal_code)) {
       toast.error('Please enter your delivery address'); return false;
     }
