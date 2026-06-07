@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 
 const TAX_RATE = 0.14975;
 const DELIVERY_FEE = 0;
-const FREE_DELIVERY_MIN = 40;
+const FREE_DELIVERY_MIN = 0;
 
 function CheckoutForm() {
   const router = useRouter();
