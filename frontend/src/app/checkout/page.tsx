@@ -159,7 +159,7 @@ function CheckoutForm() {
                   <label style={{ display: 'block', fontWeight: 600, fontSize: 13, color: '#374151', marginBottom: 6 }}>Email <span style={{ color: '#9CA3AF', fontWeight: 400 }}>(optional)</span></label>
                   <input type="text" placeholder="you@example.com" value={form.customer_email}
                     onChange={handleField('customer_email')}
-                    onBlur={() => setErrors(er => ({ ...er, customer_email: validateEmail(form.customer_email) }))}
+                    onBlur={() => setErrors(er => ({ ...er, customer_email: form.customer_email ? validateEmail(form.customer_email) : '' }))}
                     style={getInp(!!errors.customer_email)} onFocus={fcs} />
                   {errors.customer_email && <p style={{ color: '#DC2626', fontSize: 12, marginTop: 4 }}>⚠️ {errors.customer_email}</p>}
                 </div>
