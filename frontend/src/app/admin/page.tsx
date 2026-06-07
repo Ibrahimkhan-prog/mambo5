@@ -223,6 +223,7 @@ export default function AdminPage() {
 
   const prevOrderIdsRef = useRef<Set<string>>(new Set<string>());
   const [newOrderAlert, setNewOrderAlert] = useState(false);
+const [hideCompleted, setHideCompleted] = useState(true);
 
   const { data: ordersData, refetch: refetchOrders } = useQuery({
     queryKey: ['admin-orders'],
@@ -341,12 +342,19 @@ export default function AdminPage() {
                 </div>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
-                <h2 style={{ fontWeight: 700, color: '#111827', fontSize: 16 }}>
-                  Order Management
-                  {ordersData?.length ? <span style={{ marginLeft: 8, background: '#8B1A1A', color: 'white', fontSize: 11, fontWeight: 700, padding: '2px 9px', borderRadius: 100 }}>{ordersData.length}</span> : null}
-                </h2>
-                <span style={{ fontSize: 12, color: '#9CA3AF' }}>Auto-refreshes every 10s · Browser notifications enabled</span>
-              </div>
+  <h2 style={{ fontWeight: 700, color: '#111827', fontSize: 16 }}>
+    Order Management
+    {ordersData?.length ? <span style={{ marginLeft: 8, background: '#8B1A1A', color: 'white', fontSize: 11, fontWeight: 700, padding: '2px 9px', borderRadius: 100 }}>{ordersData.filter((o: any) => !['delivered','cancelled'].includes(o.status)).length}</span> : null}
+  </h2>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+    <span style={{ fontSize: 12, color: '#9CA3AF' }}>Auto-refreshes every 10s</span>
+    <button
+      onClick={() => setHideCompleted(prev => !prev)}
+      style={{ background: hideCompleted ? '#8B1A1A' : '#F3F4F6', color: hideCompleted ? 'white' : '#374151', border: 'none', padding: '7px 14px', borderRadius: 9, cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
+      {hideCompleted ? '👁 Show All' : '✓ Hide Completed'}
+    </button>
+  </div>
+</div>
               {!ordersData?.length ? (
                 <div style={{ background: 'white', borderRadius: 14, padding: '48px 20px', textAlign: 'center', color: '#9CA3AF', fontSize: 14 }}>
                   <Package size={40} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
@@ -354,7 +362,7 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {ordersData.map((order: any) => (
+                  {ordersData.filter((o: any) => hideCompleted ? !['delivered','cancelled'].includes(o.status) : true).map((order: any) => (
                     <OrderCard key={order.id} order={order} onAdvance={advanceStatus} />
                   ))}
                 </div>
