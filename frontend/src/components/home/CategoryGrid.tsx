@@ -67,7 +67,11 @@ function CategoryCard({ cat }: { cat: typeof categories[0] }) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <Link href={`/menu?category=${cat.slug}`} style={{ textDecoration: 'none' }}>
+    <Link
+      href={`/menu?category=${cat.slug}`}
+      style={{ textDecoration: 'none', display: 'block', borderRadius: 18 }}
+      aria-label={`Browse ${cat.name} menu`}
+    >
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -75,14 +79,13 @@ function CategoryCard({ cat }: { cat: typeof categories[0] }) {
           borderRadius: 18,
           overflow: 'hidden',
           background: 'white',
-          border: `2px solid ${hovered ? '#8B1A1A' : '#F3F4F6'}`,
-          boxShadow: hovered ? '0 12px 32px rgba(139,26,26,0.15)' : '0 2px 8px rgba(0,0,0,0.05)',
+          border: `2px solid ${hovered ? '#8B1A1A' : '#E5E7EB'}`,
+          boxShadow: hovered ? '0 12px 32px rgba(139,26,26,0.15)' : '0 2px 8px rgba(0,0,0,0.06)',
           transform: hovered ? 'translateY(-5px)' : 'translateY(0)',
           transition: 'all 0.3s cubic-bezier(0.34, 1.2, 0.64, 1)',
           cursor: 'pointer',
         }}
       >
-        {/* Image */}
         <div style={{ position: 'relative', width: '100%', paddingTop: '72%', overflow: 'hidden', background: '#FFF8F0' }}>
           {!imgError ? (
             <Image
@@ -102,38 +105,36 @@ function CategoryCard({ cat }: { cat: typeof categories[0] }) {
               🍽️
             </div>
           )}
-          {/* Gradient overlay */}
           <div style={{
             position: 'absolute',
             inset: 0,
             background: hovered
               ? 'linear-gradient(to top, rgba(139,26,26,0.5) 0%, transparent 60%)'
-              : 'linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 60%)',
+              : 'linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 60%)',
             transition: 'background 0.3s ease',
           }} />
         </div>
 
-        {/* Text */}
-        <div style={{ padding: '12px 14px 14px', textAlign: 'center' }}>
+        <div style={{ padding: '14px 14px 16px', textAlign: 'center' }}>
           <div style={{
             fontWeight: 700,
             color: hovered ? '#8B1A1A' : '#1A0A00',
-            fontSize: 13,
-            marginBottom: 2,
+            fontSize: 14,
+            marginBottom: 3,
             transition: 'color 0.2s ease',
           }}>
             {cat.name}
           </div>
-          <div style={{ fontSize: 11, color: '#9CA3AF' }}>{cat.nameFr}</div>
+          <div style={{ fontSize: 12, color: '#6B7280' }}>{cat.nameFr}</div>
           <div style={{
             display: 'inline-block',
-            marginTop: 6,
-            fontSize: 10,
+            marginTop: 8,
+            fontSize: 11,
             fontWeight: 600,
-            color: hovered ? '#8B1A1A' : '#6B7280',
+            color: hovered ? '#8B1A1A' : '#5C4033',
             background: hovered ? 'rgba(139,26,26,0.08)' : '#F9FAFB',
             borderRadius: 100,
-            padding: '3px 10px',
+            padding: '4px 12px',
             transition: 'all 0.2s ease',
           }}>
             {cat.desc}
@@ -146,10 +147,9 @@ function CategoryCard({ cat }: { cat: typeof categories[0] }) {
 
 export default function CategoryGrid() {
   return (
-    <section style={{ padding: 'clamp(48px,8vw,80px) 20px', background: 'white' }}>
+    <section className="section-gap" style={{ background: 'white' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
 
-        {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 44 }}>
           <div style={{
             display: 'inline-flex',
@@ -175,18 +175,17 @@ export default function CategoryGrid() {
           }}>
             What Are You Craving?
           </h2>
-          <p style={{ color: '#6B7280', fontSize: 15, maxWidth: 480, margin: '0 auto', lineHeight: 1.6 }}>
+          <p style={{ color: '#5C4033', fontSize: 15, maxWidth: 480, margin: '0 auto', lineHeight: 1.6 }}>
             From crispy pizza to classic poutine — something for everyone.
             <br />
-            <span style={{ fontSize: 13, color: '#9CA3AF' }}>De la pizza croustillante à la poutine classique.</span>
+            <span style={{ fontSize: 13, color: '#6B7280' }}>De la pizza croustillante à la poutine classique.</span>
           </p>
         </div>
 
-        {/* Grid */}
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-          gap: 16,
+          gap: 18,
         }}>
           {categories.map(cat => (
             <CategoryCard key={cat.slug} cat={cat} />

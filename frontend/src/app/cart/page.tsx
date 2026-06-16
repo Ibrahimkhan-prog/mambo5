@@ -86,9 +86,9 @@ export default function CartPage() {
                     </button>
                   ))}
                 </div>
-                {orderType === 'delivery' && sub < FREE_DELIVERY_MIN && (
-                  <div style={{ marginTop: 10, padding: '8px 12px', background: 'rgba(212,160,23,0.1)', borderRadius: 8, fontSize: 12, color: '#92600A' }}>
-                    Add <strong>${(FREE_DELIVERY_MIN - sub).toFixed(2)}</strong> more for free delivery!
+                {orderType === 'delivery' && (
+                  <div style={{ marginTop: 10, padding: '10px 12px', background: 'rgba(22,163,74,0.1)', borderRadius: 8, fontSize: 13, color: '#15803D', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    🎉 Free delivery on all orders!
                   </div>
                 )}
               </div>
@@ -180,10 +180,11 @@ export default function CartPage() {
               </div>
 
               <Link href={`/checkout?type=${orderType}&discount=${couponDiscount}&coupon=${couponApplied}`}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#8B1A1A', color: 'white', padding: '15px', borderRadius: 14, fontWeight: 700, fontSize: 16, textDecoration: 'none', boxShadow: '0 6px 20px rgba(139,26,26,0.3)' }}>
-                Checkout <ArrowRight size={18} />
+                className="cta-primary"
+                style={{ width: '100%', boxSizing: 'border-box' }}>
+                Proceed to Checkout <ArrowRight size={18} />
               </Link>
-              {/* <div style={{ textAlign: 'center', marginTop: 10, fontSize: 12, color: '#9CA3AF' }}>🔒 Secure payment via Stripe</div> */}
+              <div style={{ textAlign: 'center', marginTop: 10, fontSize: 12, color: '#9CA3AF' }}>💵 Cash on delivery · No payment needed now</div>
             </div>
           </div>
         </div>

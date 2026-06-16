@@ -74,7 +74,8 @@ export default function MenuPageContent() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search menu items..."
-              style={{ width: '100%', padding: '14px 44px', borderRadius: 14, border: 'none', fontSize: 15, outline: 'none', background: 'white', paddingLeft: 48, paddingRight: search ? 44 : 16 }}
+              aria-label="Search menu items"
+              style={{ width: '100%', padding: '14px 44px', borderRadius: 14, border: '2px solid transparent', fontSize: 15, outline: 'none', background: 'white', paddingLeft: 48, paddingRight: search ? 44 : 16, minHeight: 50 }}
             />
             {search && (
               <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9CA3AF' }}>
